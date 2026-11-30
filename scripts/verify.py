@@ -65,13 +65,14 @@ def check(edition, evidence, number):
     last = ""
     native = edition in ("nextbsd", "gershwin")
     attempts = 0
+    tried_graphical_vt = False
     time.sleep(25)
     while time.monotonic() < deadline:
         colors, words = capture(shot)
         if last != words:
             print(f"Boot {number}, {colors} colors: {words[:650]}", flush=True)
             last = words
-        if colors < 100:
+        if colors < 100 and native:
             time.sleep(8)
             continue
         if native:
@@ -91,6 +92,14 @@ def check(edition, evidence, number):
                 attempts += 1
                 time.sleep(12)
         else:
+            console = re.search(r'FreeBSD/|MidnightBSD/|DragonFly/|ttyv[0-9iI]|login\s*[:]|EFI Firmware|kernel|device [0-9]|timecounter', words, re.I)
+            if console or colors < 450:
+                if not tried_graphical_vt and "login" in words.lower() and time.monotonic() > deadline - 250:
+                    # FreeBSD-family display managers conventionally run on ttyv8.
+                    keys("1d", "38", "43", "c3", "b8", "9d")
+                    tried_graphical_vt = True
+                time.sleep(7)
+                continue
             # Xfce's Run Program dialog starts a real terminal on the guest display.
             keys("38", "3c", "bc", "b8")
             time.sleep(2)
@@ -113,6 +122,23 @@ def check(edition, evidence, number):
             keys("01", "81")
             attempts += 1
         time.sleep(7)
+    if not native:
+        # Read display-manager diagnostics only on this disposable test disk.
+        keys("1d", "38", "3b", "bb", "b8", "9d")
+        time.sleep(2)
+        enter()
+        time.sleep(1)
+        write("root")
+        time.sleep(1)
+        write("CheckOut_TheCrumbs.org")
+        time.sleep(2)
+        write("sh")
+        time.sleep(1)
+        write("for f in /var/log/Xorg.0.log /var/log/sddm.log /var/log/slim.log /var/log/mlogind.log; do [ -r $f ] && tail -45 $f; done >/dev/cuau0 2>&1")
+        time.sleep(2)
+        serial = evidence / "serial.log"
+        if serial.is_file():
+            print("Guest display log:", serial.read_text(errors="replace")[-6500:], flush=True)
     raise RuntimeError(f"No verified {edition} desktop on boot {number}. Last screen:\n{last}")
 
 

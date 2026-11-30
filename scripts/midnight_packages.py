@@ -6,8 +6,8 @@ import sqlite3
 import subprocess
 
 INDEX_URL = "https://index.mport.midnightbsd.org/amd64/4.0/index.db.zst"
-MIRRORS = ("https://ftp.midnightbsd.org/mports/packages/amd64/4.0/",
-           "https://discovery.midnightbsd.org/ftp/mports/packages/amd64/4.0/")
+MIRRORS = ("https://discovery.midnightbsd.org/ftp/mports/packages/amd64/4.0/",
+           "https://www.midnightbsd.org/ftp/MidnightBSD/mports/packages/amd64/4.0/")
 
 
 def fetch(urls, dest, expected):
