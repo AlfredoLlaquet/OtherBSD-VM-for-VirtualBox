@@ -77,7 +77,9 @@ def dragonfly_installer(work, source):
     hook = work / "rc.local"
     hook.write_text(
         "(\n"
-        "    exec >/dev/ttyd0 2>&1\n"
+        "    for port in /dev/cuaa0 /dev/ttyd0 /dev/ttyu0; do\n"
+        "        if [ -c \"$port\" ]; then exec >\"$port\" 2>&1; break; fi\n"
+        "    done\n"
         "    /bin/sh -x /otherbsd/dragonfly.sh\n"
         "    status=$?\n"
         "    echo OTHERBSD_STAGE=$status\n"
@@ -115,7 +117,7 @@ def show_console(work):
         print("Guest screen unavailable:", error, flush=True)
 
 
-def boot(work, stage, disk, *, helper=None, media=None, seed=None, dragonfly=False, firmware="bios"):
+def boot(work, stage, disk, *, helper=None, media=None, seed=None, firmware="bios"):
     args = ["qemu-system-x86_64", "-machine", "pc,accel=kvm:tcg", "-cpu", "max", "-smp", "2",
             "-m", "6144", "-vga", "std", "-display", "none", "-no-reboot",
             "-nic", "user,model=e1000", "-device", "ich9-ahci,id=sata",
@@ -137,9 +139,9 @@ def boot(work, stage, disk, *, helper=None, media=None, seed=None, dragonfly=Fal
         args.extend(["-drive", options, "-device", device])
     if helper:
         drive("helper", helper, "qcow2", 0, first=True)
-    drive("target", disk, "qcow2", 1 if helper else 0, first=not helper and not dragonfly, serial="OtherBSDTarget")
+    drive("target", disk, "qcow2", 1 if helper else 0, first=not helper, serial="OtherBSDTarget")
     if media:
-        drive("dvd", media, "raw", 2, is_cd=True, first=dragonfly)
+        drive("dvd", media, "raw", 2, is_cd=True)
     if seed:
         drive("recipe", seed, "raw", 3, is_cd=True)
     log = work / (stage + ".log")
@@ -182,12 +184,18 @@ def main():
     if source != media:
         decompress("bzip2", source, media)
     disk = work / "target.qcow2"
-    run("qemu-img", "create", "-q", "-f", "qcow2", disk, "40G")
     if edition == "dragonfly":
+        from dragonfly_vbox import install
+
         installer = dragonfly_installer(work, media)
-        boot(work, "install", disk, media=installer, seed=media, dragonfly=True)
+        native_disk = work / "installed.vdi"
+        install(work, installer, media, native_disk)
+        run("qemu-img", "convert", "-f", "vdi", "-O", "qcow2", native_disk, disk)
+        run("qemu-img", "compare", "-f", "vdi", "-F", "qcow2", native_disk, disk)
+        native_disk.unlink()
         installer.unlink()
     else:
+        run("qemu-img", "create", "-q", "-f", "qcow2", disk, "40G")
         compressed = work / "helper.xz"
         helper = work / "helper.qcow2"
         download(HELPER, compressed)

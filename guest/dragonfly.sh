@@ -1,8 +1,10 @@
 # Run from the official DragonFly live DVD, on a VM containing one new AHCI disk.
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
-ls -l /dev/serno
-test -c /dev/serno/OtherBSDTarget
+ls -l /dev/serno || true
+if [ ! -c /dev/serno/OtherBSDTarget ]; then
+    camcontrol inquiry da0 -S | grep -F OtherBSDTarget
+fi
 test ! -e /dev/da0s1
 fdisk -IB /dev/da0
 disklabel -r -w -B /dev/da0s1 auto

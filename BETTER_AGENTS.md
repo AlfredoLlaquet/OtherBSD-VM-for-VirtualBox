@@ -24,6 +24,7 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `scripts/build.py` | Fetch verified inputs, start a disposable build VM, and compare the exported VDI with the source disk. |
 | `scripts/host.sh`, `scripts/vbox-host.sh` | Prepare the Linux build runner and install the checksum-pinned VirtualBox verifier. |
 | `guest/install.sh` | Install NextBSD, Gershwin, MidnightBSD, or the RedBSD desktop from its distribution medium onto the second disk of a FreeBSD helper. |
+| `scripts/dragonfly_vbox.py` | Start the DragonFly live DVD with VirtualBox’s IDE optical controller and a separate SATA target. Record the guest screen and serial output. |
 | `guest/dragonfly.sh` | Install DragonFly and Xfce from the DragonFly live system onto a blank disk. |
 | `guest/redbrand.sh` | Install RedBSD’s upstream loader graphics and desktop wallpaper. |
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
@@ -38,3 +39,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **VirtualBox setup and sign-in.** Added the extraction, disk attachment, per-edition hardware, accounts, checksums, and troubleshooting to README. Run the native NextBSD desktop check as soon as its archive is available while the other guests install.
 - **MidnightBSD package provisioning.** Boot this target with the same EFI firmware type as its distributed VM. Keep a temporary serial console while installing its desktop, restore its normal loader configuration before export, and retain the QEMU framebuffer in installation diagnostics.
 - **Publishing a verified disk.** Native NextBSD reached its signed-in Workspace on both disk-only VirtualBox boots. Set the GitHub CLI repository explicitly because the upload runs in the extracted archive directory, and use a stable per-build tag that can recover a draft or recognize an identical published disk.
+- **DragonFly installation hardware.** The legacy optical loader spent many minutes at its countdown on QEMU’s software-emulated AHCI controller. Use the already exercised VirtualBox host, its PIIX4 IDE controller for the two DVDs, and a separate 40 GiB SATA disk. Compare the native VDI with its intermediate and exported formats.
