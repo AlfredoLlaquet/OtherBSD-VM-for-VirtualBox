@@ -90,6 +90,14 @@ Each published edition includes `SHA256SUMS` for the archive parts, `VDI.sha256`
 
 [Build and verification workflow](.github/workflows/desktops.yml) · [License and upstream notices](THIRD-PARTY-NOTICES.txt)
 
+### Rebuilding an edition
+
+The development workflow recognizes these edition names: `midnightbsd`, `nextbsd`, `gershwin`, `dragonfly`, and `redbsd`. A development commit with `[build midnightbsd]` in its message builds that edition. A comma-separated list builds several. The disk archive and installation logs, when available, appear on the corresponding Actions run.
+
+A later commit with `[test midnightbsd BUILD_RUN_ID]` exercises that stored archive using the current test code. Replace `BUILD_RUN_ID` with the numeric Actions run ID. If only publication needs to be retried, `[publish midnightbsd BUILD_RUN_ID TEST_RUN_ID]` reuses the successful graphical check. The workflow verifies the test provenance and the asset digests before marking the release public.
+
+When GitHub limits the workflow token’s ability to create a tag on development, a maintainer can save a draft prerelease with tag `development-EDITION-BUILD_RUN_ID`. Choose the build commit as its target. The workflow fills the draft with the tested files and checks GitHub’s recorded sizes and digests before publication.
+
 ## License and credits
 
 The project’s original scripts and documentation use the [Unlicense](LICENSE). Each installed system retains its upstream software licenses. Alfredo Llaquet-Alsina also writes the Crumbs, published at [TheCrumbs.org](https://www.thecrumbs.org/).

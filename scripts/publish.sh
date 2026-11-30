@@ -25,7 +25,8 @@ notes="$work/notes.md"
 } > "$notes"
 draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)
 if [[ -z $draft ]]; then
-  gh release create "$tag" --draft --prerelease --target "$GITHUB_SHA" --title "$title for VirtualBox" --notes-file "$notes"
+  source_commit=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$source_run" --jq .head_sha)
+  gh release create "$tag" --draft --prerelease --target "$source_commit" --title "$title for VirtualBox" --notes-file "$notes"
 fi
 if [[ $draft != false ]]; then
   gh release upload "$tag" "${files[@]}" --clobber
@@ -43,5 +44,5 @@ if [[ $draft == false ]]; then
   test ! -s "$work/unmatched.tsv"
 else
   diff -u "$work/local.tsv" "$work/remote.tsv"
-  gh release edit "$tag" --draft=false --prerelease --latest=false
+  gh release edit "$tag" --draft=false --prerelease --latest=false --notes-file "$notes"
 fi
