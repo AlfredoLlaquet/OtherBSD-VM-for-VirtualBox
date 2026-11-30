@@ -48,7 +48,7 @@ jobs:
       - uses: actions/checkout@v6
         with: {persist-credentials: false}
       - run: bash scripts/host.sh
-      - if: matrix.edition == 'dragonfly'
+      - if: matrix.edition == 'dragonfly' || (matrix.edition == 'midnightbsd' && needs.select.outputs.mode == 'build')
         run: bash scripts/vbox-host.sh
       - if: needs.select.outputs.mode == 'repair'
         uses: actions/download-artifact@v5

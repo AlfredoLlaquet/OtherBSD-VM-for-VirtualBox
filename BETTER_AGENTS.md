@@ -24,7 +24,7 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `scripts/build.py` | Fetch verified inputs, start a disposable build VM, and compare the exported VDI with the source disk. |
 | `scripts/host.sh`, `scripts/vbox-host.sh` | Prepare the Linux build runner and install the checksum-pinned VirtualBox verifier. |
 | `guest/install.sh` | Install NextBSD, Gershwin, MidnightBSD, or the RedBSD desktop from its distribution medium onto the second disk of a FreeBSD helper. |
-| `scripts/midnight_packages.py` | Read the official mport index, fetch the desktop dependency set by SHA-256, and assemble a package DVD for the native installer. |
+| `scripts/midnight_packages.py` | Read the official mport index, fetch the desktop dependency set by SHA-256, assemble a package DVD, and provision the native disk on single-CPU VirtualBox EFI. |
 | `scripts/dragonfly_vbox.py` | Boot a temporary DragonFly helper from IDE, mount the pristine distribution DVD, and install a separate SATA target. Record the guest screen and serial output. |
 | `guest/dragonfly.sh` | Install DragonFly from the pristine DVD and add Xfce with native DPorts on a blank disk. |
 | `guest/display.sh`, `guest/repair.sh` | Bind the EFI framebuffer or BIOS VESA driver to VirtualBox’s PCI graphics slot and apply this setting to a newly converted, identity-checked archived disk. |
@@ -57,3 +57,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **RedBSD wallpaper and graphical evidence.** An installed Xfce terminal passed both boots, but the screenshot still showed the stock Xfce mouse. Set the default image used by the installed Xfce binary, keep the original wallpaper selectable, and require the RedBSD color signature in screenshots on both boots.
 - **Native trust-bundle ownership.** MidnightBSD rejected an archive-owned file seeded before its package took ownership. Initialize only the local sample destination, install ca_root_nss first through mport, compare both certificate files, and then use the package-managed bundle for future updates.
 - **Xfce background defaults.** The FreeBSD port builds xfdesktop 4.20 with the upstream xfce-x.svg default. Apply the official RedBSD image at that path, preserve the original, and initialize the desktop account’s Xfconf settings for VirtualBox display names.
+- **MidnightBSD native provisioning hardware.** The kernel panicked in GEOM immediately after starting the second emulated CPU, before running mport. Provision on the same one-CPU VirtualBox EFI profile as the distributed disk, with a serial build log and the verified package DVD. Compare the disk before and after format conversion.

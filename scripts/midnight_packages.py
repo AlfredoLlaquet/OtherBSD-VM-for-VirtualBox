@@ -1,9 +1,11 @@
 """Assemble native MidnightBSD desktop packages on an auxiliary installation DVD."""
 from concurrent.futures import ThreadPoolExecutor
 import hashlib
+import os
 from pathlib import Path
 import sqlite3
 import subprocess
+import time
 
 INDEX_URL = "https://index.mport.midnightbsd.org/amd64/4.0/index.db.zst"
 MIRRORS = ("https://discovery.midnightbsd.org/ftp/mports/packages/amd64/4.0/",
@@ -63,3 +65,45 @@ def prepare(work):
     subprocess.run(["genisoimage", "-quiet", "-iso-level", "3", "-V", "MPORT", "-J", "-r",
                     "-o", str(dvd), str(directory)], check=True)
     return dvd
+
+
+def install(work, disk, dvd):
+    """Let the native kernel provision its first boot on the final VM hardware."""
+    from verify import vbox
+
+    name = "MidnightBSD-provision"
+    native = work / "midnight-provision.vdi"
+    log = work / "packages.log"
+    os.environ["VBOX_USER_HOME"] = str(work / "vbox-profile")
+    subprocess.run(["qemu-img", "convert", "-f", "qcow2", "-O", "vdi", disk, native], check=True)
+    subprocess.run(["qemu-img", "compare", "-f", "qcow2", "-F", "vdi", disk, native], check=True)
+    vbox("createvm", "--name", name, "--ostype", "FreeBSD_64", "--basefolder", work, "--register")
+    try:
+        vbox("modifyvm", name, "--firmware", "efi64", "--cpus", 1, "--memory", 4096,
+             "--ioapic", "on", "--graphicscontroller", "vmsvga", "--vram", 128,
+             "--usb-ohci", "on", "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM",
+             "--uart1", "0x3f8", 4, "--uartmode1", "file", log, "--boot1", "disk", "--boot2", "none")
+        vbox("storagectl", name, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci")
+        for port, kind, path in ((0, "hdd", native), (1, "dvddrive", dvd)):
+            vbox("storageattach", name, "--storagectl", "SATA", "--port", port, "--device", 0,
+                 "--type", kind, "--medium", path)
+        vbox("startvm", name, "--type", "headless")
+        deadline = time.monotonic() + 3600
+        with log.open("rb") as output:
+            while 'VMState="running"' in vbox("showvminfo", name, "--machinereadable"):
+                print(output.read().decode(errors="replace"), end="", flush=True)
+                if time.monotonic() > deadline:
+                    vbox("controlvm", name, "screenshotpng", work / "console.png")
+                    raise TimeoutError("MidnightBSD package installation exceeded an hour")
+                time.sleep(4)
+        if b"OTHERBSD_STAGE=0" not in log.read_bytes().replace(b"\r", b"").splitlines():
+            raise RuntimeError("MidnightBSD did not complete native desktop provisioning")
+    finally:
+        vbox("controlvm", name, "poweroff", quiet=True)
+        vbox("unregistervm", name, quiet=True)
+        vbox("closemedium", "disk", native, quiet=True)
+    updated = work / "midnight-installed.qcow2"
+    subprocess.run(["qemu-img", "convert", "-f", "vdi", "-O", "qcow2", native, updated], check=True)
+    subprocess.run(["qemu-img", "compare", "-f", "vdi", "-F", "qcow2", native, updated], check=True)
+    updated.replace(disk)
+    native.unlink()

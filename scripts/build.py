@@ -208,8 +208,8 @@ def main():
              seed=prepare_seed(work, edition, task))
         helper.unlink()
         if edition == "midnightbsd" and not args.repair:
-            from midnight_packages import prepare
-            boot(work, "packages", disk, firmware="efi", media=prepare(work))
+            from midnight_packages import prepare, install
+            install(work, disk, prepare(work))
         elif edition == "redbsd" and not args.repair:
             boot(work, "packages", disk)
     media.unlink(missing_ok=True)
