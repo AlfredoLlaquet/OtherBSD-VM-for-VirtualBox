@@ -17,7 +17,7 @@ midnightbsd)
 redbsd)
     export ASSUME_ALWAYS_YES=yes
     pkg bootstrap -fy
-    pkg install -y xorg xfce xfce4-terminal xterm sddm
+    pkg install -y xorg xfce xfce4-terminal xterm sddm xf86-video-scfb
     ;;
 dragonfly)
     export ASSUME_ALWAYS_YES=yes
@@ -54,6 +54,13 @@ midnightbsd)
     printf '\ndefault_user desktop\nauto_login yes\n' >> "$conf"
     ;;
 redbsd)
+    mkdir -p /usr/local/etc/X11/xorg.conf.d
+    cat > /usr/local/etc/X11/xorg.conf.d/20-virtualbox-framebuffer.conf <<'XORG'
+Section "Device"
+    Identifier "VirtualBox EFI framebuffer"
+    Driver "scfb"
+EndSection
+XORG
     home=/home/desktop
     mkdir -p "$home/.config/autostart" "$home/.local/bin"
     cat > "$home/.local/bin/redbsd-background" <<'WALL'
