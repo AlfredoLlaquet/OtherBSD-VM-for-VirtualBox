@@ -3,7 +3,7 @@ import os
 import subprocess
 import time
 
-from verify import vbox
+from verify import vbox, vm_state
 
 NAME = "DragonFly-installer"
 
@@ -41,7 +41,7 @@ def install(work, helper, source, recipe, target):
         recipe_started = False
         started = time.monotonic()
         with serial.open("rb") as stream:
-            while 'VMState="running"' in vbox("showvminfo", NAME, "--machinereadable"):
+            while vm_state(NAME) == "running":
                 print(stream.read().decode(errors="replace"), end="", flush=True)
                 if not recipe_started and time.monotonic() > next_capture:
                     picture = work / "console.png"

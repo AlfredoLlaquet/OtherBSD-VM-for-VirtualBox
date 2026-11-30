@@ -24,6 +24,17 @@ def vbox(*args, quiet=False):
     return result.stdout
 
 
+def vm_state(name):
+    # VirtualBox can briefly refuse a shared console lock while handing off power.
+    for _ in range(20):
+        info = vbox("showvminfo", name, "--machinereadable", quiet=True)
+        state = re.search(r'^VMState="([^"]+)"$', info, re.MULTILINE)
+        if state:
+            return state.group(1)
+        time.sleep(0.5)
+    raise RuntimeError("VirtualBox could not report the power state of " + name)
+
+
 def control(*args):
     return vbox("controlvm", NAME, *args)
 
@@ -52,10 +63,9 @@ def capture(path):
                                     env={**os.environ, "OMP_THREAD_LIMIT": "1"})
             return colors, result.stdout.strip()
         except (OSError, RuntimeError, subprocess.TimeoutExpired):
-            status = vbox("showvminfo", NAME, "--machinereadable")
-            if 'VMState="running"' not in status:
-                raise RuntimeError("VirtualBox guest stopped: " + next(
-                    (line for line in status.splitlines() if line.startswith("VMState=")), "unknown"))
+            status = vm_state(NAME)
+            if status != "running":
+                raise RuntimeError("VirtualBox guest stopped: " + status)
             time.sleep(2)
     raise RuntimeError("VirtualBox framebuffer unavailable")
 
@@ -201,12 +211,14 @@ def main():
             vbox("startvm", NAME, "--type", "headless")
             observations.append(check(edition, evidence, number))
             control("acpipowerbutton")
-            for _ in range(12):
+            for _ in range(18):
                 time.sleep(2)
-                if 'VMState="poweroff"' in vbox("showvminfo", NAME, "--machinereadable"):
+                if vm_state(NAME) == "poweroff":
                     break
             else:
-                control("poweroff")
+                vbox("controlvm", NAME, "poweroff", quiet=True)
+                if vm_state(NAME) != "poweroff":
+                    raise RuntimeError("VirtualBox could not power off the verified session")
         proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MiB · 1 vCPU · {firmware}\n"
         proof += f"Two disk-only boots. {graphics.upper()}, 128 MiB VRAM, 3D off, USB Tablet, SATA/AHCI port 0, Intel 82540EM NAT.\n"
         proof += ("Both boots opened the graphical Workspace.\n" if edition in ("nextbsd", "gershwin")

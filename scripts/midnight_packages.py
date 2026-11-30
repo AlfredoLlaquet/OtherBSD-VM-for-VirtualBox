@@ -69,7 +69,7 @@ def prepare(work):
 
 def install(work, disk, dvd):
     """Let the native kernel provision its first boot on the final VM hardware."""
-    from verify import vbox
+    from verify import vbox, vm_state
 
     name = "MidnightBSD-provision"
     native = work / "midnight-provision.vdi"
@@ -93,7 +93,7 @@ def install(work, disk, dvd):
         clean_shutdown = None
         tail = b""
         with log.open("rb") as output:
-            while 'VMState="running"' in vbox("showvminfo", name, "--machinereadable"):
+            while vm_state(name) == "running":
                 chunk = output.read()
                 print(chunk.decode(errors="replace"), end="", flush=True)
                 tail = (tail + chunk)[-65536:]
