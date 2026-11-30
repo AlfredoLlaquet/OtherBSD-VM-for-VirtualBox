@@ -14,12 +14,34 @@ midnightbsd)
     cert=/usr/local/etc/ssl/cert.pem
     tar -xOf /packages/ca_root_nss-*.mport share/certs/ca-root-nss.crt > "$cert"
     test -s "$cert"
-    mport install ca_root_nss
+    # Printing every installed path over a hardware-speed UART can take longer
+    # than the package transaction. Keep the detail locally and report progress.
+    install_mport() {
+        log=/var/tmp/otherbsd-mport.log
+        printf 'Installing MidnightBSD package %s\n' "$1"
+        mport install "$1" > "$log" 2>&1 &
+        pid=$!
+        (
+            while kill -0 "$pid" 2>/dev/null; do
+                sleep 30
+                tail -n 1 "$log"
+            done
+        ) &
+        progress=$!
+        status=0
+        wait "$pid" || status=$?
+        kill "$progress" 2>/dev/null || true
+        wait "$progress" 2>/dev/null || true
+        if [ "$status" -ne 0 ]; then tail -80 "$log"; return "$status"; fi
+        rm -f "$log"
+        printf 'Installed MidnightBSD package %s\n' "$1"
+    }
+    install_mport ca_root_nss
     cmp "$cert" /usr/local/share/certs/ca-root-nss.crt
     ln -sf ../../share/certs/ca-root-nss.crt "$cert"
     test -s "$cert"
     for package in midnightbsd-desktop mlogind xterm; do
-        mport install "$package"
+        install_mport "$package"
     done
     umount /packages
     rmdir /packages
