@@ -5,11 +5,14 @@ edition=$1
 case "$edition" in
 midnightbsd)
     export ASSUME_ALWAYS_YES=yes
-    mport config set mirror_region us
-    mport index
-    for package in midnightbsd-desktop xterm; do
+    mkdir -p /packages /var/db/mport
+    mount_cd9660 /dev/cd0 /packages
+    install -m 644 /packages/index.db /var/db/mport/index.db
+    for package in midnightbsd-desktop mlogind xterm; do
         mport install "$package"
     done
+    umount /packages
+    rmdir /packages
     ;;
 redbsd)
     export ASSUME_ALWAYS_YES=yes

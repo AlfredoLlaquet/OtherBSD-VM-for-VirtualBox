@@ -84,7 +84,7 @@ redbsd|midnightbsd)
 (
     exec >/dev/ttyu0 2>&1
     echo Starting $edition desktop package installation
-    /bin/sh /root/otherbsd-xfce.sh $edition
+    /bin/sh -x /root/otherbsd-xfce.sh $edition </dev/null
     status=\$?
     if [ "\$status" -eq 0 ]; then
         rm -f /root/otherbsd-xfce.sh /etc/rc.local
@@ -94,7 +94,7 @@ redbsd|midnightbsd)
     echo "OTHERBSD_STAGE=\$status"
     sync
     /sbin/shutdown -p now
-) &
+)
 START
     chmod 755 "$root/etc/rc.local"
     ;;

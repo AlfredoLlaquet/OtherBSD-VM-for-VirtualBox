@@ -24,6 +24,7 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `scripts/build.py` | Fetch verified inputs, start a disposable build VM, and compare the exported VDI with the source disk. |
 | `scripts/host.sh`, `scripts/vbox-host.sh` | Prepare the Linux build runner and install the checksum-pinned VirtualBox verifier. |
 | `guest/install.sh` | Install NextBSD, Gershwin, MidnightBSD, or the RedBSD desktop from its distribution medium onto the second disk of a FreeBSD helper. |
+| `scripts/midnight_packages.py` | Read the official mport index, fetch the desktop dependency set by SHA-256, and assemble a package DVD for the native installer. |
 | `scripts/dragonfly_vbox.py` | Start the DragonFly live DVD with VirtualBox’s IDE optical controller and a separate SATA target. Record the guest screen and serial output. |
 | `guest/dragonfly.sh` | Install DragonFly and Xfce from the DragonFly live system onto a blank disk. |
 | `guest/redbrand.sh` | Install RedBSD’s upstream loader graphics and desktop wallpaper. |
@@ -42,3 +43,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **DragonFly installation hardware.** The legacy optical loader spent many minutes at its countdown on QEMU’s software-emulated AHCI controller. Use the already exercised VirtualBox host, its PIIX4 IDE controller for the two DVDs, and a separate 40 GiB SATA disk. Compare the native VDI with its intermediate and exported formats.
 - **Release recovery.** GitHub restricts the workflow token from creating development tags with workflow changes relative to main. The owner-authorized release page can prepare drafts on the exact build commit. A publication retry can reuse a completed GUI check. The workflow confirms its branch, workflow, selected disk, successful GUI step, screenshot, and record before uploading the checked archives. Added desktop-specific navigation and credits to README.
 - **Disk identity in the test record.** Record the original VDI file size and the digest from its checked archive before opening the disposable copy. The RedBSD desktop archive finished building and can enter the disk-only Xfce check immediately.
+- **Native MidnightBSD packages and published NextBSD disks.** The MidnightBSD installer reached its mirror but stalled after downloading the index. Prepare an authenticated local package DVD from the official index, and run provisioning synchronously before the first console login. Linked the two public NextBSD archives, their verified sizes, screenshots, and records in README.

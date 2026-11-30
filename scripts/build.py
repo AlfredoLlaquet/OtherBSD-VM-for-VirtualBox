@@ -202,8 +202,11 @@ def main():
         decompress("xz", compressed, helper)
         boot(work, "install", disk, helper=helper, media=media, seed=prepare_seed(work, edition))
         helper.unlink()
-        if edition in ("midnightbsd", "redbsd"):
-            boot(work, "packages", disk, firmware="efi" if edition == "midnightbsd" else "bios")
+        if edition == "midnightbsd":
+            from midnight_packages import prepare
+            boot(work, "packages", disk, firmware="efi", media=prepare(work))
+        elif edition == "redbsd":
+            boot(work, "packages", disk)
     media.unlink()
     run("qemu-img", "check", "-q", disk)
     result = work / (edition + "-amd64.vdi")

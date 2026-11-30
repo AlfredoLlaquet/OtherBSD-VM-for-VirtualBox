@@ -14,6 +14,25 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 | DragonFly BSD 6.4.2 | Xfce | [DragonFly BSD](https://www.dragonflybsd.org/) |
 | RedBSD Nightwatch | Xfce with the project's boot graphics and desktop background | [RedBSD](https://www.redbsd.org/) |
 
+## Download an installed disk
+
+| Edition | 7-Zip download | Archive size | Desktop | Verification |
+| --- | --- | ---: | --- | --- |
+| [NextBSD Desktop](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/nextbsd-amd64.7z.001) | 0.77 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/SHA256SUMS) |
+| [NextBSD with Gershwin](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/gershwin-amd64.7z.001) | 1.83 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/SHA256SUMS) |
+
+<details>
+<summary>View desktop screenshots</summary>
+
+**NextBSD Desktop**
+
+![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png)
+
+**NextBSD with Gershwin**
+
+![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
+</details>
+
 ## Open a disk in VirtualBox
 
 1. From the edition’s release, download each numbered `.7z.001`, `.7z.002`, and subsequent part that is listed. Keep them together. Open the first part in 7-Zip and extract the `.vdi` file into a permanent folder with enough free space. The VDI is a dynamically allocated disk with a 40 GiB capacity.
