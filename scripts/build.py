@@ -121,7 +121,10 @@ def boot(work, stage, disk, *, helper=None, media=None, seed=None, dragonfly=Fal
             "-nic", "user,model=e1000", "-device", "ich9-ahci,id=sata",
             "-qmp", "unix:" + str(work / "monitor") + ",server=on,wait=off"]
     if firmware == "efi":
-        args += ["-bios", "/usr/share/OVMF/OVMF_CODE_4M.fd"]
+        firmware_vars = work / (stage + "-efi-vars.fd")
+        shutil.copyfile("/usr/share/OVMF/OVMF_VARS_4M.fd", firmware_vars)
+        args += ["-drive", "if=pflash,format=raw,readonly=on,file=/usr/share/OVMF/OVMF_CODE_4M.fd",
+                 "-drive", f"if=pflash,format=raw,file={firmware_vars}"]
     def drive(name, path, fmt, port, is_cd=False, first=False, serial=None):
         options = f"if=none,id={name},file={path},format={fmt}"
         if is_cd:
@@ -192,7 +195,7 @@ def main():
         boot(work, "install", disk, helper=helper, media=media, seed=prepare_seed(work, edition))
         helper.unlink()
         if edition in ("midnightbsd", "redbsd"):
-            boot(work, "packages", disk)
+            boot(work, "packages", disk, firmware="efi" if edition == "midnightbsd" else "bios")
     media.unlink()
     run("qemu-img", "check", "-q", disk)
     result = work / (edition + "-amd64.vdi")

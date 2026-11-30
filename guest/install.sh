@@ -73,6 +73,8 @@ redbsd|midnightbsd)
     if [ "$edition" = midnightbsd ]; then
         # The firstboot wizard checks this receipt; the script below installs its desktop.
         touch "$root/etc/fbreceipt"
+        cp "$root/boot/loader.conf" "$root/boot/loader.conf.otherbsd"
+        printf 'boot_multicons="YES"\nboot_serial="YES"\nconsole="comconsole,efi"\n' >> "$root/boot/loader.conf"
     fi
     cp /tmp/otherbsd-recipe/xfce.sh "$root/root/otherbsd-xfce.sh"
     printf 'ifconfig_em0="SYNCDHCP"\nsshd_enable="NO"\n' >> "$root/etc/rc.conf"
@@ -86,6 +88,7 @@ redbsd|midnightbsd)
     status=\$?
     if [ "\$status" -eq 0 ]; then
         rm -f /root/otherbsd-xfce.sh /etc/rc.local
+        if [ -f /boot/loader.conf.otherbsd ]; then mv /boot/loader.conf.otherbsd /boot/loader.conf; fi
         if [ -e /etc/rc.local.otherbsd-orig ]; then mv /etc/rc.local.otherbsd-orig /etc/rc.local; fi
     fi
     echo "OTHERBSD_STAGE=\$status"
