@@ -66,6 +66,7 @@ def check(edition, evidence, number):
     native = edition in ("nextbsd", "gershwin")
     attempts = 0
     tried_graphical_vt = False
+    signed_in = False
     time.sleep(25)
     while time.monotonic() < deadline:
         colors, words = capture(shot)
@@ -98,6 +99,16 @@ def check(edition, evidence, number):
                     # FreeBSD-family display managers conventionally run on ttyv8.
                     keys("1d", "38", "43", "c3", "b8", "9d")
                     tried_graphical_vt = True
+                time.sleep(7)
+                continue
+            if not signed_in and re.search(r'password|user.?name|sign in|log in', words, re.I):
+                if re.search(r'password', words, re.I) and "desktop" in words.lower():
+                    write("OpenSesame")
+                else:
+                    write("desktop")
+                    time.sleep(1)
+                    write("OpenSesame")
+                signed_in = True
                 time.sleep(7)
                 continue
             # Xfce's Run Program dialog starts a real terminal on the guest display.
@@ -134,11 +145,15 @@ def check(edition, evidence, number):
         time.sleep(2)
         write("sh")
         time.sleep(1)
-        write("for f in /var/log/Xorg.0.log /var/log/sddm.log /var/log/slim.log /var/log/mlogind.log; do [ -r $f ] && tail -45 $f; done >/dev/cuau0 2>&1")
-        time.sleep(2)
-        serial = evidence / "serial.log"
-        if serial.is_file():
-            print("Guest display log:", serial.read_text(errors="replace")[-6500:], flush=True)
+        for number, command in enumerate((
+                "ps ax | grep -E 'sddm|Xorg|slim|mlogind|xfce4' | head -14",
+                "grep -E '[(](EE|WW)[)]' /var/log/Xorg.0.log | tail -16",
+                "tail -14 /var/log/sddm.log /var/log/slim.log /var/log/mlogind.log 2>/dev/null")):
+            write("clear")
+            write(command)
+            time.sleep(2)
+            _, result = capture(evidence / f"display-diagnostic-{number}.png")
+            print("Guest display log:", result[-2100:], flush=True)
     raise RuntimeError(f"No verified {edition} desktop on boot {number}. Last screen:\n{last}")
 
 
@@ -159,8 +174,7 @@ def main():
         vbox("modifyvm", NAME, "--cpus", "1", "--memory", ram, "--ioapic", "on", "--firmware", firmware,
              "--graphicscontroller", graphics, "--vram", "128", "--accelerate-3d", "off", "--usb-ohci", "on",
              "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM", "--cableconnected1", "on",
-             "--boot1", "disk", "--boot2", "none", "--boot3", "none", "--boot4", "none",
-             "--uart1", "0x3f8", "4", "--uartmode1", "file", evidence / "serial.log")
+             "--boot1", "disk", "--boot2", "none", "--boot3", "none", "--boot4", "none")
         vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "1")
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd",
              "--medium", master)
