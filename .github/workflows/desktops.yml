@@ -152,6 +152,9 @@ jobs:
       - if: env.EVIDENCE == ''
         name: Exercise the installed session in VirtualBox
         run: /usr/bin/python3 -u scripts/verify.py "$EDITION" "$RUNNER_TEMP/check"
+      - if: failure() && matrix.edition == 'dragonfly' && env.EVIDENCE == ''
+        name: Read the tested DragonFly disk's native Xorg and session logs
+        run: python3 -u scripts/dragonfly-diagnostics.py "$RUNNER_TEMP/check"
       - name: Publish verified development prerelease
         env:
           GH_TOKEN: ${{ github.token }}

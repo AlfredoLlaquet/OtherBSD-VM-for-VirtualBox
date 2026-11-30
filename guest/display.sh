@@ -26,3 +26,31 @@ if [ "$edition" = redbsd ]; then
     sed 's|/boot/images/freebsd-logo-rev.png|/boot/images/redbsd-logo-rev.png|' \
         "$root/boot/lua/gfx-orb.lua" > "$root/boot/lua/gfx-redbsd.lua"
 fi
+
+if [ "$edition" = dragonfly ]; then
+    # The fixed virtual keyboard and pointer can use DragonFly's console drivers.
+    cat > "$directory/30-virtualbox-input.conf" <<'XORG'
+Section "ServerFlags"
+    Option "AutoAddDevices" "false"
+EndSection
+Section "InputDevice"
+    Identifier "VirtualBox keyboard"
+    Driver "kbd"
+    Option "XkbRules" "base"
+    Option "XkbLayout" "us"
+EndSection
+Section "InputDevice"
+    Identifier "VirtualBox pointer"
+    Driver "mouse"
+    Option "Device" "/dev/sysmouse"
+    Option "Protocol" "SysMouse"
+EndSection
+Section "ServerLayout"
+    Identifier "VirtualBox desktop"
+    Screen "VirtualBox screen"
+    InputDevice "VirtualBox keyboard" "CoreKeyboard"
+    InputDevice "VirtualBox pointer" "CorePointer"
+EndSection
+XORG
+    grep -qx 'moused_enable="YES"' "$root/etc/rc.conf" || printf 'moused_enable="YES"\n' >> "$root/etc/rc.conf"
+fi

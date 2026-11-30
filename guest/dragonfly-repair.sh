@@ -8,6 +8,7 @@ mkdir -p "$root"
 mount_hammer2 "/dev/${disk}s1d@ROOT" "$root"
 grep -qx 'hostname="dragonfly"' "$root/etc/rc.conf"
 test -x "$root/usr/local/bin/xfce4-panel"
+sh /tmp/otherbsd/display.sh "$root" dragonfly
 mount -t devfs devfs "$root/dev"
 dhclient em0 || true
 cp -L /etc/resolv.conf "$root/etc/resolv.conf"

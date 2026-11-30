@@ -68,7 +68,7 @@ def prepare_seed(work, edition, task="install"):
                       "s=$?", "echo OTHERBSD_STAGE=$s", "sync", "/sbin/shutdown -p now"])
     (seed / "user-data").write_text("\n".join(bootstrap) + "\n")
     if edition == "dragonfly":
-        entry = "dragonfly-repair.sh" if task == "repair" else "dragonfly.sh"
+        entry = {"install": "dragonfly.sh", "repair": "dragonfly-repair.sh", "inspect": "dragonfly-inspect.sh"}[task]
         (seed / "start.sh").write_text(
             "#!/bin/sh\n"
             "for port in /dev/cuaa0 /dev/ttyd0 /dev/ttyu0; do\n"
@@ -158,6 +158,19 @@ def boot(work, stage, disk, *, helper=None, media=None, seed=None, firmware="bio
         raise RuntimeError("Guest failed at stage " + stage)
 
 
+def dragonfly_helper(work):
+    compressed = work / "dragonfly-helper.zst"
+    download(("5ebd23d6c8d330d63ac8478ac28baee650a19d093e5adc40e57475acf9c9a7fa", [
+        "https://github.com/vmactions/dragonflybsd-builder/releases/download/v0.9.8/dragonflybsd-6.4.2.qcow2.zst"
+    ]), compressed)
+    helper = work / "dragonfly-helper.qcow2"
+    decompress("zstd", compressed, helper)
+    boot_disk = work / "dragonfly-helper.vdi"
+    run("qemu-img", "convert", "-O", "vdi", helper, boot_disk)
+    helper.unlink()
+    return boot_disk
+
+
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("edition", choices=MEDIA)
@@ -179,15 +192,7 @@ def main():
     if edition == "dragonfly":
         from dragonfly_vbox import install
 
-        compressed = work / "dragonfly-helper.zst"
-        download(("5ebd23d6c8d330d63ac8478ac28baee650a19d093e5adc40e57475acf9c9a7fa", [
-            "https://github.com/vmactions/dragonflybsd-builder/releases/download/v0.9.8/dragonflybsd-6.4.2.qcow2.zst"
-        ]), compressed)
-        helper = work / "dragonfly-helper.qcow2"
-        decompress("zstd", compressed, helper)
-        boot_disk = work / "dragonfly-helper.vdi"
-        run("qemu-img", "convert", "-O", "vdi", helper, boot_disk)
-        helper.unlink()
+        boot_disk = dragonfly_helper(work)
         native_disk = work / "installed.vdi"
         if args.repair:
             shutil.copyfile(args.repair, native_disk)

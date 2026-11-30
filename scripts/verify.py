@@ -210,6 +210,7 @@ def main():
         for path in (work / "machines" / NAME / "Logs").glob("VBox.log*"):
             shutil.copyfile(path, evidence / path.name)
         vbox("unregistervm", NAME, quiet=True)
+        vbox("closemedium", "disk", master, quiet=True)
 
 
 if __name__ == "__main__":
