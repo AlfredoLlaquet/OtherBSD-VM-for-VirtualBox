@@ -33,7 +33,7 @@ dragonfly)
     export ASSUME_ALWAYS_YES=yes
     pkg update -f
     pkg upgrade -y
-    pkg install -y xorg xfce xfce4-terminal xterm slim
+    pkg install -y xorg xfce xfce4-terminal xterm slim xf86-input-libinput xf86-input-evdev
     ;;
 esac
 test -x /usr/local/bin/startxfce4

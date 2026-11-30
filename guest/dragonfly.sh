@@ -1,18 +1,7 @@
 # Run inside the disposable DragonFly helper. Only the serial-numbered blank SATA disk is formatted.
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
-disk=
-for node in /dev/da[0-9]; do
-    [ -c "$node" ] || continue
-    if camcontrol inquiry "${node#/dev/}" -S 2>/dev/null | grep -Fq OtherBSDTarget; then
-        disk=${node#/dev/}
-        break
-    fi
-done
-if [ -z "$disk" ] && [ -L /dev/serno/OtherBSDTarget ]; then
-    disk=$(basename "$(readlink /dev/serno/OtherBSDTarget)")
-fi
-case "$disk" in da[0-9]) ;; *) camcontrol devlist; ls -l /dev/serno; exit 1 ;; esac
+. /tmp/otherbsd/dragonfly-target.sh
 test ! -e "/dev/${disk}s1"
 fdisk -IB "/dev/$disk"
 disklabel -r -w -B "/dev/${disk}s1" auto

@@ -68,12 +68,13 @@ def prepare_seed(work, edition, task="install"):
                       "s=$?", "echo OTHERBSD_STAGE=$s", "sync", "/sbin/shutdown -p now"])
     (seed / "user-data").write_text("\n".join(bootstrap) + "\n")
     if edition == "dragonfly":
+        entry = "dragonfly-repair.sh" if task == "repair" else "dragonfly.sh"
         (seed / "start.sh").write_text(
             "#!/bin/sh\n"
             "for port in /dev/cuaa0 /dev/ttyd0 /dev/ttyu0; do\n"
             "  if [ -c \"$port\" ]; then exec >\"$port\" 2>&1; break; fi\n"
             "done\n"
-            "sh -x /tmp/otherbsd/dragonfly.sh\nstatus=$?\n"
+            f"sh -x /tmp/otherbsd/{entry}\nstatus=$?\n"
             "echo OTHERBSD_STAGE=$status\nsync\n/sbin/shutdown -p now\n")
     out = work / "seed.iso"
     run("genisoimage", "-quiet", "-V", "CIDATA", "-J", "-r", "-o", out, seed)
@@ -161,10 +162,10 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("edition", choices=MEDIA)
     cli.add_argument("work", type=Path, help="a new build directory with at least 40 GiB free")
-    cli.add_argument("--repair", type=Path, help="a digest-checked existing RedBSD or MidnightBSD VDI")
+    cli.add_argument("--repair", type=Path, help="a digest-checked existing Xfce VDI")
     args = cli.parse_args()
-    if args.repair and args.edition not in ("redbsd", "midnightbsd"):
-        cli.error("A display repair applies to installed RedBSD and MidnightBSD disks")
+    if args.repair and args.edition not in ("redbsd", "midnightbsd", "dragonfly"):
+        cli.error("A display repair applies to installed Xfce editions")
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     edition = args.edition
@@ -188,7 +189,10 @@ def main():
         run("qemu-img", "convert", "-O", "vdi", helper, boot_disk)
         helper.unlink()
         native_disk = work / "installed.vdi"
-        install(work, boot_disk, media, prepare_seed(work, edition), native_disk)
+        if args.repair:
+            shutil.copyfile(args.repair, native_disk)
+        recipe = prepare_seed(work, edition, "repair" if args.repair else "install")
+        install(work, boot_disk, None if args.repair else media, recipe, native_disk)
         boot_disk.unlink()
         run("qemu-img", "convert", "-f", "vdi", "-O", "qcow2", native_disk, disk)
         run("qemu-img", "compare", "-f", "vdi", "-F", "qcow2", native_disk, disk)

@@ -1,4 +1,4 @@
-"""Run the native DragonFly installer against a disposable, serial-numbered disk."""
+"""Operate on a separate, serial-numbered SATA target from a native DragonFly helper."""
 import os
 import subprocess
 import time
@@ -17,7 +17,10 @@ def install(work, helper, source, recipe, target):
              "--graphicscontroller", "vmsvga", "--vram", 64, "--nic1", "nat", "--nictype1", "82540EM",
              "--uart1", "0x3f8", 4, "--uartmode1", "file", serial, "--boot1", "disk", "--boot2", "none")
         vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci")
-        vbox("createmedium", "disk", "--filename", target, "--size", 40960, "--variant", "Standard")
+        if source is not None:
+            vbox("createmedium", "disk", "--filename", target, "--size", 40960, "--variant", "Standard")
+        elif not target.is_file():
+            raise FileNotFoundError(target)
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", 0, "--device", 0,
              "--type", "hdd", "--medium", target)
         vbox("setextradata", NAME, "VBoxInternal/Devices/ahci/0/Config/Port0/SerialNumber", "OtherBSDTarget")
@@ -26,7 +29,8 @@ def install(work, helper, source, recipe, target):
              "--type", "hdd", "--medium", helper)
         # Its HAMMER2 root and fstab reference the serial assigned by the upstream build.
         vbox("setextradata", NAME, "VBoxInternal/Devices/piix3ide/0/Config/PrimaryMaster/SerialNumber", "QM00001")
-        for slot, dvd in enumerate((source, recipe)):
+        media = (recipe,) if source is None else (source, recipe)
+        for slot, dvd in enumerate(media):
             vbox("storageattach", NAME, "--storagectl", "IDE", "--port", 1, "--device", slot,
                  "--type", "dvddrive", "--medium", dvd)
         # Boot the IDE helper even though the SATA target is also present.
@@ -64,7 +68,7 @@ def install(work, helper, source, recipe, target):
                         line("")
                         line("sh")
                         line("mkdir -p /tmp/otherbsd")
-                        line("mount -t cd9660 /dev/cd1 /tmp/otherbsd")
+                        line(f"mount -t cd9660 /dev/cd{len(media) - 1} /tmp/otherbsd")
                         line("sh /tmp/otherbsd/start.sh")
                         recipe_started = True
                     if "booting in" in words:

@@ -58,7 +58,7 @@ jobs:
           github-token: ${{ github.token }}
           run-id: ${{ needs.select.outputs.source }}
       - if: needs.select.outputs.mode == 'repair'
-        name: Repair a digest-checked copy of the installed EFI disk
+        name: Repair a digest-checked copy of the installed Xfce disk
         env:
           EDITION: ${{ matrix.edition }}
         run: |
