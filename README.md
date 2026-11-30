@@ -20,6 +20,7 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 | --- | --- | ---: | --- | --- |
 | [NextBSD Desktop](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/nextbsd-amd64.7z.001) | 0.77 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/SHA256SUMS) |
 | [NextBSD with Gershwin](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/gershwin-amd64.7z.001) | 1.83 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/SHA256SUMS) |
+| [RedBSD desktop edition](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/redbsd-amd64.7z.001) | 1.72 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/SHA256SUMS) |
 
 <details>
 <summary>View desktop screenshots</summary>
@@ -31,6 +32,11 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 **NextBSD with Gershwin**
 
 ![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
+
+**RedBSD desktop edition**
+
+![RedBSD desktop edition running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png)
+
 </details>
 
 ## Open a disk in VirtualBox
@@ -94,7 +100,7 @@ Each published edition includes `SHA256SUMS` for the archive parts, `VDI.sha256`
 
 The development workflow recognizes these edition names: `midnightbsd`, `nextbsd`, `gershwin`, `dragonfly`, and `redbsd`. A development commit with `[build midnightbsd]` in its message builds that edition. A comma-separated list builds several. The disk archive and installation logs, when available, appear on the corresponding Actions run.
 
-A later commit with `[test midnightbsd BUILD_RUN_ID]` exercises that stored archive using the current test code. Replace `BUILD_RUN_ID` with the numeric Actions run ID. If only publication needs to be retried, `[publish midnightbsd BUILD_RUN_ID TEST_RUN_ID]` reuses the successful graphical check. The workflow verifies the test provenance and the asset digests before marking the release public.
+A later commit with `[test midnightbsd BUILD_RUN_ID]` exercises that stored archive using the current test code. For an installed MidnightBSD or RedBSD archive, `[repair midnightbsd BUILD_RUN_ID]` or `[repair redbsd BUILD_RUN_ID]` applies the current guest display settings to a checked copy and tests the resulting disk as a new build. Replace `BUILD_RUN_ID` with the numeric Actions run ID. If only publication needs to be retried, `[publish midnightbsd BUILD_RUN_ID TEST_RUN_ID]` reuses the successful graphical check. The workflow verifies the test provenance and the asset digests before marking the release public.
 
 When GitHub limits the workflow token’s ability to create a tag on development, a maintainer can save a draft prerelease with tag `development-EDITION-BUILD_RUN_ID`. Choose the build commit as its target. The workflow fills the draft with the tested files and checks GitHub’s recorded sizes and digests before publication.
 
