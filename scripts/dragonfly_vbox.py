@@ -24,6 +24,8 @@ def install(work, helper, source, recipe, target):
         vbox("storagectl", NAME, "--name", "IDE", "--add", "ide", "--controller", "PIIX4")
         vbox("storageattach", NAME, "--storagectl", "IDE", "--port", 0, "--device", 0,
              "--type", "hdd", "--medium", helper)
+        # Its HAMMER2 root and fstab reference the serial assigned by the upstream build.
+        vbox("setextradata", NAME, "VBoxInternal/Devices/piix3ide/0/Config/PrimaryMaster/SerialNumber", "QM00001")
         for slot, dvd in enumerate((source, recipe)):
             vbox("storageattach", NAME, "--storagectl", "IDE", "--port", 1, "--device", slot,
                  "--type", "dvddrive", "--medium", dvd)
@@ -44,6 +46,8 @@ def install(work, helper, source, recipe, target):
                                          capture_output=True, text=True, timeout=15)
                     print("Guest screen:", ocr.stdout.strip()[-1800:], flush=True)
                     words = ocr.stdout.lower()
+                    if not recipe_started and ("mountroot>" in words or "root mount failed" in words):
+                        raise RuntimeError("DragonFly helper could not mount its own root disk")
                     if not recipe_started and ("login:" in words or "login :" in words):
                         def line(command):
                             vbox("controlvm", NAME, "keyboardputstring", command)
