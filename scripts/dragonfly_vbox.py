@@ -8,26 +8,32 @@ from verify import vbox
 NAME = "DragonFly-installer"
 
 
-def install(work, installer, source, target):
+def install(work, helper, source, recipe, target):
     os.environ["VBOX_USER_HOME"] = str(work / "vbox-profile")
     vbox("createvm", "--name", NAME, "--ostype", "FreeBSD_64", "--basefolder", work, "--register")
     serial = work / "install.log"
     try:
         vbox("modifyvm", NAME, "--cpus", 2, "--memory", 4096, "--ioapic", "on", "--firmware", "bios",
              "--graphicscontroller", "vmsvga", "--vram", 64, "--nic1", "nat", "--nictype1", "82540EM",
-             "--uart1", "0x3f8", 4, "--uartmode1", "file", serial, "--boot1", "dvd", "--boot2", "disk")
+             "--uart1", "0x3f8", 4, "--uartmode1", "file", serial, "--boot1", "disk", "--boot2", "none")
         vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci")
         vbox("createmedium", "disk", "--filename", target, "--size", 40960, "--variant", "Standard")
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", 0, "--device", 0,
              "--type", "hdd", "--medium", target)
         vbox("setextradata", NAME, "VBoxInternal/Devices/ahci/0/Config/Port0/SerialNumber", "OtherBSDTarget")
         vbox("storagectl", NAME, "--name", "IDE", "--add", "ide", "--controller", "PIIX4")
-        for port, dvd in enumerate((installer, source)):
-            vbox("storageattach", NAME, "--storagectl", "IDE", "--port", port, "--device", 0,
+        vbox("storageattach", NAME, "--storagectl", "IDE", "--port", 0, "--device", 0,
+             "--type", "hdd", "--medium", helper)
+        for slot, dvd in enumerate((source, recipe)):
+            vbox("storageattach", NAME, "--storagectl", "IDE", "--port", 1, "--device", slot,
                  "--type", "dvddrive", "--medium", dvd)
+        # Boot the IDE helper even though the SATA target is also present.
+        vbox("setextradata", NAME, "VBoxInternal/Devices/pcbios/0/Config/HardDiskDevice", "piix3ide")
         vbox("startvm", NAME, "--type", "headless")
         deadline = time.monotonic() + 4800
-        next_capture = time.monotonic() + 45
+        next_capture = time.monotonic() + 15
+        recipe_started = False
+        started = time.monotonic()
         with serial.open("rb") as stream:
             while 'VMState="running"' in vbox("showvminfo", NAME, "--machinereadable"):
                 print(stream.read().decode(errors="replace"), end="", flush=True)
@@ -37,7 +43,24 @@ def install(work, installer, source, target):
                     ocr = subprocess.run(["tesseract", str(picture), "stdout", "--psm", "6"],
                                          capture_output=True, text=True, timeout=15)
                     print("Guest screen:", ocr.stdout.strip()[-1800:], flush=True)
-                    next_capture = time.monotonic() + 75
+                    words = ocr.stdout.lower()
+                    if not recipe_started and ("login:" in words or "login :" in words):
+                        def line(command):
+                            vbox("controlvm", NAME, "keyboardputstring", command)
+                            vbox("controlvm", NAME, "keyboardputscancode", "1c", "9c")
+                            time.sleep(1)
+                        line("root")
+                        line("")
+                        line("sh")
+                        line("mkdir -p /tmp/otherbsd")
+                        line("mount -t cd9660 /dev/cd1 /tmp/otherbsd")
+                        line("sh /tmp/otherbsd/start.sh")
+                        recipe_started = True
+                    if not recipe_started and "booting in" in words:
+                        vbox("controlvm", NAME, "keyboardputscancode", "1c", "9c")
+                    if not recipe_started and time.monotonic() - started > 300:
+                        raise RuntimeError("The disposable DragonFly helper's login did not appear")
+                    next_capture = time.monotonic() + (60 if recipe_started else 12)
                 if time.monotonic() > deadline:
                     raise TimeoutError("DragonFly installation exceeded the build time limit")
                 time.sleep(4)
@@ -49,3 +72,4 @@ def install(work, installer, source, target):
         vbox("controlvm", NAME, "poweroff", quiet=True)
         vbox("unregistervm", NAME, quiet=True)
         vbox("closemedium", "disk", target, quiet=True)
+        vbox("closemedium", "disk", helper, quiet=True)

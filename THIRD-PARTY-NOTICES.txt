@@ -10,6 +10,7 @@ MidnightBSD and its mports packages         https://www.midnightbsd.org/
 NextBSD and its native desktop             https://www.nextbsd.org/
 Gershwin Desktop and GNUstep               https://github.com/gershwin-desktop
 DragonFly BSD and its DPorts packages      https://www.dragonflybsd.org/
+Disposable DragonFly installation helper  https://github.com/vmactions/dragonflybsd-builder
 RedBSD and its desktop                     https://www.redbsd.org/
 FreeBSD, including the build-only helper   https://www.freebsd.org/
 Xfce                                       https://xfce.org/

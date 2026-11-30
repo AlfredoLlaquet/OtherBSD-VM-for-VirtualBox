@@ -67,30 +67,17 @@ def prepare_seed(work, edition):
     bootstrap.extend([f"edition={edition} /bin/sh -x /tmp/otherbsd-recipe/install.sh",
                       "s=$?", "echo OTHERBSD_STAGE=$s", "sync", "/sbin/shutdown -p now"])
     (seed / "user-data").write_text("\n".join(bootstrap) + "\n")
+    if edition == "dragonfly":
+        (seed / "start.sh").write_text(
+            "#!/bin/sh\n"
+            "for port in /dev/cuaa0 /dev/ttyd0 /dev/ttyu0; do\n"
+            "  if [ -c \"$port\" ]; then exec >\"$port\" 2>&1; break; fi\n"
+            "done\n"
+            "sh -x /tmp/otherbsd/dragonfly.sh\nstatus=$?\n"
+            "echo OTHERBSD_STAGE=$status\nsync\n/sbin/shutdown -p now\n")
     out = work / "seed.iso"
     run("genisoimage", "-quiet", "-V", "CIDATA", "-J", "-r", "-o", out, seed)
     return out
-
-
-def dragonfly_installer(work, source):
-    # Boot an ephemeral copy with a startup hook. The second DVD remains pristine.
-    hook = work / "rc.local"
-    hook.write_text(
-        "(\n"
-        "    for port in /dev/cuaa0 /dev/ttyd0 /dev/ttyu0; do\n"
-        "        if [ -c \"$port\" ]; then exec >\"$port\" 2>&1; break; fi\n"
-        "    done\n"
-        "    /bin/sh -x /otherbsd/dragonfly.sh\n"
-        "    status=$?\n"
-        "    echo OTHERBSD_STAGE=$status\n"
-        "    sync\n"
-        "    /sbin/shutdown -p now\n"
-        ") &\n")
-    output = work / "installer.iso"
-    run("xorriso", "-indev", source, "-outdev", output, "-overwrite", "on",
-        "-map", hook, "/etc/rc.local", "-map", ROOT / "guest", "/otherbsd",
-        "-boot_image", "any", "replay", "-commit", "-end")
-    return output
 
 
 def show_console(work):
@@ -187,13 +174,21 @@ def main():
     if edition == "dragonfly":
         from dragonfly_vbox import install
 
-        installer = dragonfly_installer(work, media)
+        compressed = work / "dragonfly-helper.zst"
+        download(("5ebd23d6c8d330d63ac8478ac28baee650a19d093e5adc40e57475acf9c9a7fa", [
+            "https://github.com/vmactions/dragonflybsd-builder/releases/download/v0.9.8/dragonflybsd-6.4.2.qcow2.zst"
+        ]), compressed)
+        helper = work / "dragonfly-helper.qcow2"
+        decompress("zstd", compressed, helper)
+        boot_disk = work / "dragonfly-helper.vdi"
+        run("qemu-img", "convert", "-O", "vdi", helper, boot_disk)
+        helper.unlink()
         native_disk = work / "installed.vdi"
-        install(work, installer, media, native_disk)
+        install(work, boot_disk, media, prepare_seed(work, edition), native_disk)
+        boot_disk.unlink()
         run("qemu-img", "convert", "-f", "vdi", "-O", "qcow2", native_disk, disk)
         run("qemu-img", "compare", "-f", "vdi", "-F", "qcow2", native_disk, disk)
         native_disk.unlink()
-        installer.unlink()
     else:
         run("qemu-img", "create", "-q", "-f", "qcow2", disk, "40G")
         compressed = work / "helper.xz"

@@ -25,8 +25,8 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `scripts/host.sh`, `scripts/vbox-host.sh` | Prepare the Linux build runner and install the checksum-pinned VirtualBox verifier. |
 | `guest/install.sh` | Install NextBSD, Gershwin, MidnightBSD, or the RedBSD desktop from its distribution medium onto the second disk of a FreeBSD helper. |
 | `scripts/midnight_packages.py` | Read the official mport index, fetch the desktop dependency set by SHA-256, and assemble a package DVD for the native installer. |
-| `scripts/dragonfly_vbox.py` | Start the DragonFly live DVD with VirtualBox’s IDE optical controller and a separate SATA target. Record the guest screen and serial output. |
-| `guest/dragonfly.sh` | Install DragonFly and Xfce from the DragonFly live system onto a blank disk. |
+| `scripts/dragonfly_vbox.py` | Boot a temporary DragonFly helper from IDE, mount the pristine distribution DVD, and install a separate SATA target. Record the guest screen and serial output. |
+| `guest/dragonfly.sh` | Install DragonFly from the pristine DVD and add Xfce with native DPorts on a blank disk. |
 | `guest/redbrand.sh` | Install RedBSD’s upstream loader graphics and desktop wallpaper. |
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
 | `scripts/verify.py` | Boot an extracted disk under VirtualBox, exercise its graphical session, and capture evidence. |
@@ -45,3 +45,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **Disk identity in the test record.** Record the original VDI file size and the digest from its checked archive before opening the disposable copy. The RedBSD desktop archive finished building and can enter the disk-only Xfce check immediately.
 - **Native MidnightBSD packages and published NextBSD disks.** The MidnightBSD installer reached its mirror but stalled after downloading the index. Prepare an authenticated local package DVD from the official index, and run provisioning synchronously before the first console login. Linked the two public NextBSD archives, their verified sizes, screenshots, and records in README.
 - **Xfce boot detection and package mirrors.** Some EFI boot text has enough color to resemble a graphical screen. Wait for the graphical display before sending the Xfce launcher shortcut, and preserve Xorg diagnostics on a failed disposable test. Verified MidnightBSD’s discovery and main distribution mirrors against the package index.
+- **DragonFly helper and upstream payload.** Both optical boot tests stayed in the legacy loader. Boot a checksum-pinned 6.4.2 helper from a separate IDE hard disk. Use its local console, mount the pristine official release DVD for the target files, and match the new SATA target by its serial number before partitioning. Discard the entire helper after installation.

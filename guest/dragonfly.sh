@@ -1,27 +1,35 @@
-# Run from the official DragonFly live DVD, on a VM containing one new AHCI disk.
+# Run inside the disposable DragonFly helper. Only the serial-numbered blank SATA disk is formatted.
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
-ls -l /dev/serno || true
-if [ ! -c /dev/serno/OtherBSDTarget ]; then
-    camcontrol inquiry da0 -S | grep -F OtherBSDTarget
+disk=
+for node in /dev/da[0-9]; do
+    [ -c "$node" ] || continue
+    if camcontrol inquiry "${node#/dev/}" -S 2>/dev/null | grep -Fq OtherBSDTarget; then
+        disk=${node#/dev/}
+        break
+    fi
+done
+if [ -z "$disk" ] && [ -L /dev/serno/OtherBSDTarget ]; then
+    disk=$(basename "$(readlink /dev/serno/OtherBSDTarget)")
 fi
-test ! -e /dev/da0s1
-fdisk -IB /dev/da0
-disklabel -r -w -B /dev/da0s1 auto
-disklabel -r da0s1 | sed -E '/^[[:space:]]*[abd]:/d' > /tmp/otherbsd.label
+case "$disk" in da[0-9]) ;; *) camcontrol devlist; ls -l /dev/serno; exit 1 ;; esac
+test ! -e "/dev/${disk}s1"
+fdisk -IB "/dev/$disk"
+disklabel -r -w -B "/dev/${disk}s1" auto
+disklabel -r "${disk}s1" | sed -E '/^[[:space:]]*[abd]:/d' > /tmp/otherbsd.label
 cat >> /tmp/otherbsd.label <<'LABEL'
   a: 1G 0 4.2BSD
   b: 2G * swap
   d: * * HAMMER2
 LABEL
-disklabel -R -r da0s1 /tmp/otherbsd.label
-newfs /dev/da0s1a
-newfs_hammer2 -L ROOT /dev/da0s1d
+disklabel -R -r "${disk}s1" /tmp/otherbsd.label
+newfs "/dev/${disk}s1a"
+newfs_hammer2 -L ROOT "/dev/${disk}s1d"
 mkdir -p /tmp/target /tmp/source
-mount_hammer2 /dev/da0s1d@ROOT /tmp/target
+mount_hammer2 "/dev/${disk}s1d@ROOT" /tmp/target
 mkdir -p /tmp/target/boot
-mount /dev/da0s1a /tmp/target/boot
-mount_cd9660 /dev/cd1 /tmp/source
+mount "/dev/${disk}s1a" /tmp/target/boot
+mount_cd9660 /dev/cd0 /tmp/source
 root=/tmp/target
 cpdup -o /tmp/source/boot "$root/boot"
 cpdup -o /tmp/source "$root"
@@ -39,7 +47,7 @@ chroot "$root" /bin/sh -c '
     conf=/usr/local/etc/pkg/repos/df-latest.conf
     if [ ! -f "$conf" ] && [ -f "$conf.sample" ]; then cp "$conf.sample" "$conf"; fi
 '
-chroot "$root" /bin/sh -s dragonfly < /otherbsd/xfce.sh
+chroot "$root" /bin/sh -s dragonfly < /tmp/otherbsd/xfce.sh
 umount "$root/dev"
 umount "$root/boot"
 umount "$root"
