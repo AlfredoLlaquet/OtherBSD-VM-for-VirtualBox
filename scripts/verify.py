@@ -119,6 +119,9 @@ def check(edition, evidence, number):
 def main():
     edition, location = sys.argv[1:]
     work = Path(location).resolve()
+    master = work / (edition + "-amd64.vdi")
+    file_bytes = master.stat().st_size
+    checksum = (work / "archive" / "VDI.sha256").read_text().split()[0]
     evidence = work / "evidence"
     evidence.mkdir()
     os.environ["VBOX_USER_HOME"] = str(work / "vbox-profile")
@@ -134,7 +137,7 @@ def main():
              "--uart1", "0x3f8", "4", "--uartmode1", "file", evidence / "serial.log")
         vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "1")
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd",
-             "--medium", work / (edition + "-amd64.vdi"))
+             "--medium", master)
         observations = []
         for number in (1, 2):
             vbox("startvm", NAME, "--type", "headless")
@@ -150,6 +153,8 @@ def main():
         proof += f"Two disk-only boots. {graphics.upper()}, 128 MiB VRAM, 3D off, USB Tablet, SATA/AHCI port 0, Intel 82540EM NAT.\n"
         proof += ("Both boots opened the graphical Workspace.\n" if edition in ("nextbsd", "gershwin")
                   else "Xfce ran a terminal on both boots. A file in the desktop account survived the restart.\n")
+        proof += f"Original VDI size: {file_bytes} bytes. Virtual capacity: 40 GiB.\n"
+        proof += f"Original VDI SHA-256: {checksum}\n"
         (evidence / "verification.txt").write_text(proof)
     finally:
         vbox("controlvm", NAME, "poweroff", quiet=True)
