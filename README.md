@@ -41,6 +41,16 @@ These are amd64 guests for an Intel or AMD host. Native NextBSD and Gershwin inc
 
 The accounts are local to your copy of the disk. On the Xfce editions, use `passwd` to change your own password and `su -` followed by `passwd` to change the root password.
 
+## Using your edition
+
+| Edition | Getting around |
+| --- | --- |
+| NextBSD Desktop | Workspace owns the desktop. Its menu offers file operations, Preferences, and Log Out. Open the Applications folder for Terminal, TextEdit, and the system settings. |
+| NextBSD with Gershwin | At the graphical login, use `admin` and leave the password blank. The signed-in desktop has a Workspace menu bar, Dock, and application launchers. Terminal and TextEdit are in Applications. |
+| MidnightBSD | The Xfce menu opens applications and settings. Thunar is the file manager. Use MidnightBSD’s `mport` for additional software. |
+| DragonFly BSD | Xfce supplies the desktop and file manager. Use DragonFly’s DPorts packages through `pkg`. The installed disk has a HAMMER2 root and a separate boot filesystem. |
+| RedBSD desktop edition | Xfce opens on the RedBSD background. Use the Applications menu for the terminal, file manager, and Settings Manager. The standard FreeBSD package manager is `pkg`. |
+
 ## Troubleshooting
 
 | Symptom | What to check |
@@ -60,3 +70,7 @@ The NextBSD variants use their respective upstream root filesystems, Workspace i
 Each published edition includes `SHA256SUMS` for the archive parts, `VDI.sha256` for the extracted disk, a desktop screenshot, and a VirtualBox verification record. From the download directory, Linux can check the parts with `sha256sum -c SHA256SUMS`. On FreeBSD use `sha256sum -c SHA256SUMS` if GNU coreutils is installed, or run `sha256 -q filename` and compare the digest with the corresponding line. On macOS use `shasum -a 256 -c SHA256SUMS`. Put the extracted disk alongside `VDI.sha256` to check it the same way.
 
 [Build and verification workflow](.github/workflows/desktops.yml) · [License and upstream notices](THIRD-PARTY-NOTICES.txt)
+
+## License and credits
+
+The project’s original scripts and documentation use the [Unlicense](LICENSE). Each installed system retains its upstream software licenses. Alfredo Llaquet-Alsina also writes the Crumbs, published at [TheCrumbs.org](https://www.thecrumbs.org/).

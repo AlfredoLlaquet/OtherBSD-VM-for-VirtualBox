@@ -21,7 +21,7 @@ notes="$work/notes.md"
   printf 'Download all %s numbered 7-Zip part(s) into one directory. Extract the first part to get the installed %s disk.\n\n' "${#parts[@]}" "$edition"
   printf '[VirtualBox setup and sign-in](https://github.com/%s/blob/development/README.md)\n\n' "$GITHUB_REPOSITORY"
   cat "$work/evidence/verification.txt"
-  printf '\n[Build](https://github.com/%s/actions/runs/%s) · [VirtualBox check](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$source_run" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID"
+  printf '\n[Build](https://github.com/%s/actions/runs/%s) · [VirtualBox check](https://github.com/%s/actions/runs/%s)\n' "$GITHUB_REPOSITORY" "$source_run" "$GITHUB_REPOSITORY" "${EVIDENCE:-$GITHUB_RUN_ID}"
 } > "$notes"
 draft=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)
 if [[ -z $draft ]]; then

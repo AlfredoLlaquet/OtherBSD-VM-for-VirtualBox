@@ -6,11 +6,12 @@ permissions:
   contents: read
 jobs:
   select:
-    if: contains(github.event.head_commit.message, '[build ') || contains(github.event.head_commit.message, '[test ')
+    if: contains(github.event.head_commit.message, '[build ') || contains(github.event.head_commit.message, '[test ') || contains(github.event.head_commit.message, '[publish ')
     runs-on: ubuntu-24.04
     outputs:
       editions: ${{ steps.select.outputs.editions }}
       source: ${{ steps.select.outputs.source }}
+      evidence: ${{ steps.select.outputs.evidence }}
     steps:
       - id: select
         env:
@@ -19,13 +20,15 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           editions = ['midnightbsd', 'nextbsd', 'gershwin', 'dragonfly', 'redbsd']
-          mode, selected, run = re.search(r'\[(build|test) ([a-z,]+)(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
+          mode, selected, run, evidence = re.search(r'\[(build|test|publish) ([a-z,]+)(?: ([0-9]+))?(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
           values = editions if selected == 'all' else selected.split(',')
           assert values and all(v in editions for v in values)
-          assert (mode == 'test') == bool(run)
+          assert (mode != 'build') == bool(run)
+          assert (mode == 'publish') == bool(evidence)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('editions=' + json.dumps(values), file=output)
               print('source=' + (run or ''), file=output)
+              print('evidence=' + (evidence or ''), file=output)
           PY
   build:
     needs: select
@@ -78,6 +81,7 @@ jobs:
     env:
       EDITION: ${{ matrix.edition }}
       SOURCE: ${{ needs.select.outputs.source || github.run_id }}
+      EVIDENCE: ${{ needs.select.outputs.evidence }}
     steps:
       - uses: actions/checkout@v6
         with: {persist-credentials: false}
@@ -87,21 +91,49 @@ jobs:
           path: ${{ runner.temp }}/check/archive
           github-token: ${{ github.token }}
           run-id: ${{ env.SOURCE }}
-      - run: bash scripts/host.sh
-      - name: Extract and check VDI digest
+      - if: env.EVIDENCE != ''
+        uses: actions/download-artifact@v5
+        with:
+          name: vbox-${{ matrix.edition }}
+          path: ${{ runner.temp }}/check/evidence
+          github-token: ${{ github.token }}
+          run-id: ${{ env.EVIDENCE }}
+      - if: env.EVIDENCE != ''
+        name: Match previous successful GUI test to its source archive
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EVIDENCE" > "$RUNNER_TEMP/evidence-run.json"
+          jq -e '.head_branch == "development" and .path == ".github/workflows/desktops.yml"' "$RUNNER_TEMP/evidence-run.json"
+          if [ "$SOURCE" != "$EVIDENCE" ]; then
+            sha=$(jq -r .head_sha "$RUNNER_TEMP/evidence-run.json")
+            message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$sha" --jq .commit.message)
+            [[ $message =~ \[test\ ([a-z,]+)\ $SOURCE\] ]]
+            [[ ${BASH_REMATCH[1]} == all || ,${BASH_REMATCH[1]}, == *,"$EDITION",* ]]
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EVIDENCE/jobs?per_page=100" | jq -e --arg job "verify ($EDITION)" '.jobs | any(.name == $job and (.steps | any(.name == "Exercise the installed session in VirtualBox" and .conclusion == "success")))'
+          grep -F " · $EDITION · " "$RUNNER_TEMP/check/evidence/verification.txt"
+          test -s "$RUNNER_TEMP/check/evidence/desktop.png"
+      - if: env.EVIDENCE == ''
+        run: bash scripts/host.sh
+      - if: env.EVIDENCE == ''
+        name: Extract and check VDI digest
         working-directory: ${{ runner.temp }}/check
         run: |
           (cd archive && sha256sum -c SHA256SUMS)
           7z x -bd "archive/$EDITION-amd64.7z.001" > /dev/null
           sha256sum -c archive/VDI.sha256
-      - run: bash scripts/vbox-host.sh
-      - name: Exercise the installed session in VirtualBox
+      - if: env.EVIDENCE == ''
+        run: bash scripts/vbox-host.sh
+      - if: env.EVIDENCE == ''
+        name: Exercise the installed session in VirtualBox
         run: /usr/bin/python3 -u scripts/verify.py "$EDITION" "$RUNNER_TEMP/check"
       - name: Publish verified development prerelease
         env:
           GH_TOKEN: ${{ github.token }}
         run: bash scripts/publish.sh "$EDITION" "$SOURCE" "$RUNNER_TEMP/check"
-      - if: always()
+      - if: always() && env.EVIDENCE == ''
         uses: actions/upload-artifact@v7
         with:
           name: vbox-${{ matrix.edition }}
