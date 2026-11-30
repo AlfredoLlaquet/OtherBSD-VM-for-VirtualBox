@@ -91,8 +91,6 @@ def check(edition, evidence, number):
                 attempts += 1
                 time.sleep(12)
         else:
-            if number == 1 and attempts == 0:
-                shutil.copyfile(shot, evidence / "desktop.png")
             # Xfce's Run Program dialog starts a real terminal on the guest display.
             keys("38", "3c", "bc", "b8")
             time.sleep(2)
@@ -106,6 +104,10 @@ def check(edition, evidence, number):
             terminal = evidence / f"terminal-{number}.png"
             _, result = capture(terminal)
             if any(re.sub(r"\s+", "", line).upper() == marker for line in result.splitlines()):
+                write("exit")
+                time.sleep(2)
+                if number == 1:
+                    capture(evidence / "desktop.png")
                 return result
             print("Terminal OCR:", result[-750:], flush=True)
             keys("01", "81")

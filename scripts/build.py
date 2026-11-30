@@ -1,6 +1,7 @@
 """Install one amd64 BSD onto a new disk. All block devices are inside QEMU."""
 import argparse
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import socket
@@ -66,56 +67,59 @@ def prepare_seed(work, edition):
     bootstrap.extend([f"edition={edition} /bin/sh -x /tmp/otherbsd-recipe/install.sh",
                       "s=$?", "echo OTHERBSD_STAGE=$s", "sync", "/sbin/shutdown -p now"])
     (seed / "user-data").write_text("\n".join(bootstrap) + "\n")
-    (seed / "start.sh").write_text(
-        "#!/bin/sh\nfor port in /dev/ttyd0 /dev/ttyu0 /dev/cuaa0; do\n"
-        "  if [ -c \"$port\" ]; then exec >\"$port\" 2>&1; break; fi\ndone\n"
-        "/bin/sh -x /tmp/otherbsd/dragonfly.sh\ns=$?\necho OTHERBSD_STAGE=$s\nsync\n/sbin/shutdown -p now\n")
     out = work / "seed.iso"
     run("genisoimage", "-quiet", "-V", "CIDATA", "-J", "-r", "-o", out, seed)
     return out
 
 
-def keyboard(monitor, command):
-    with socket.socket(socket.AF_UNIX) as channel:
-        channel.connect(str(monitor))
-        channel.sendall((command + "\n").encode())
-        channel.shutdown(socket.SHUT_WR)
-        while channel.recv(8192):
-            pass
+def dragonfly_installer(work, source):
+    # Boot an ephemeral copy with a startup hook. The second DVD remains pristine.
+    hook = work / "rc.local"
+    hook.write_text(
+        "(\n"
+        "    exec >/dev/ttyd0 2>&1\n"
+        "    /bin/sh -x /otherbsd/dragonfly.sh\n"
+        "    status=$?\n"
+        "    echo OTHERBSD_STAGE=$status\n"
+        "    sync\n"
+        "    /sbin/shutdown -p now\n"
+        ") &\n")
+    output = work / "installer.iso"
+    run("xorriso", "-indev", source, "-outdev", output, "-overwrite", "on",
+        "-map", hook, "/etc/rc.local", "-map", ROOT / "guest", "/otherbsd",
+        "-boot_image", "any", "replay", "-commit", "-end")
+    return output
 
 
-def dragonfly_console(work, monitor):
+def show_console(work):
     image = work / "console.ppm"
-    deadline = time.monotonic() + 300
-    while time.monotonic() < deadline:
-        time.sleep(5)
-        keyboard(monitor, "screendump " + str(image))
-        if not image.exists():
-            continue
-        result = subprocess.run(["tesseract", str(image), "stdout"], capture_output=True, text=True)
-        if any(word in result.stdout.lower() for word in ("login:", "to start the installer")):
-            break
-    else:
-        raise TimeoutError("DragonFly live login did not appear")
-    keys = {" ": "spc", "/": "slash", "-": "minus", ";": "semicolon", ".": "dot"}
-    def line(value):
-        for character in value:
-            keyboard(monitor, "sendkey " + keys.get(character, character) + " 20")
-            time.sleep(0.055)
-        keyboard(monitor, "sendkey ret")
-        time.sleep(1)
-    line("root")
-    line("sh")
-    line("mkdir -p /tmp/otherbsd")
-    line("mount_cd9660 /dev/cd1 /tmp/otherbsd")
-    line("sh /tmp/otherbsd/start.sh")
+    try:
+        with socket.socket(socket.AF_UNIX) as channel:
+            channel.settimeout(8)
+            channel.connect(str(work / "monitor"))
+            with channel.makefile("rwb", buffering=0) as session:
+                session.readline()
+                for command in ({"execute": "qmp_capabilities"},
+                                {"execute": "screendump", "arguments": {"filename": str(image)}}):
+                    session.write(json.dumps(command).encode() + b"\n")
+                    while True:
+                        response = json.loads(session.readline())
+                        if "return" in response:
+                            break
+                        if "error" in response:
+                            raise ValueError(response["error"])
+        result = subprocess.run(["tesseract", str(image), "stdout", "--psm", "6"],
+                                capture_output=True, text=True, timeout=15)
+        print("Guest screen:", result.stdout.strip()[-1700:], flush=True)
+    except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+        print("Guest screen unavailable:", error, flush=True)
 
 
 def boot(work, stage, disk, *, helper=None, media=None, seed=None, dragonfly=False, firmware="bios"):
     args = ["qemu-system-x86_64", "-machine", "pc,accel=kvm:tcg", "-cpu", "max", "-smp", "2",
             "-m", "6144", "-vga", "std", "-display", "none", "-no-reboot",
             "-nic", "user,model=e1000", "-device", "ich9-ahci,id=sata",
-            "-monitor", "unix:" + str(work / "monitor") + ",server=on,wait=off"]
+            "-qmp", "unix:" + str(work / "monitor") + ",server=on,wait=off"]
     if firmware == "efi":
         args += ["-bios", "/usr/share/OVMF/OVMF_CODE_4M.fd"]
     def drive(name, path, fmt, port, is_cd=False, first=False, serial=None):
@@ -140,12 +144,14 @@ def boot(work, stage, disk, *, helper=None, media=None, seed=None, dragonfly=Fal
     with log.open("wb") as output, subprocess.Popen(args + ["-serial", "stdio"], stdin=subprocess.DEVNULL,
                                                    stdout=output, stderr=subprocess.STDOUT) as machine:
         try:
-            if dragonfly:
-                dragonfly_console(work, work / "monitor")
+            screen_at = time.monotonic() + 60
             deadline = time.monotonic() + 5400
             with log.open("rb") as stream:
                 while machine.poll() is None:
                     print(stream.read().decode(errors="replace"), end="", flush=True)
+                    if time.monotonic() > screen_at:
+                        show_console(work)
+                        screen_at = time.monotonic() + 90
                     if time.monotonic() > deadline:
                         raise TimeoutError(f"{stage} timed out")
                     time.sleep(4)
@@ -172,17 +178,18 @@ def main():
     download(MEDIA[edition], source)
     if source != media:
         decompress("bzip2", source, media)
-    seed = prepare_seed(work, edition)
     disk = work / "target.qcow2"
     run("qemu-img", "create", "-q", "-f", "qcow2", disk, "40G")
     if edition == "dragonfly":
-        boot(work, "install", disk, media=media, seed=seed, dragonfly=True)
+        installer = dragonfly_installer(work, media)
+        boot(work, "install", disk, media=installer, seed=media, dragonfly=True)
+        installer.unlink()
     else:
         compressed = work / "helper.xz"
         helper = work / "helper.qcow2"
         download(HELPER, compressed)
         decompress("xz", compressed, helper)
-        boot(work, "install", disk, helper=helper, media=media, seed=seed)
+        boot(work, "install", disk, helper=helper, media=media, seed=prepare_seed(work, edition))
         helper.unlink()
         if edition in ("midnightbsd", "redbsd"):
             boot(work, "packages", disk)

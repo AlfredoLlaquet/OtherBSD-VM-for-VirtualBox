@@ -1,6 +1,7 @@
 # Run from the official DragonFly live DVD, on a VM containing one new AHCI disk.
 set -eu
 export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
+ls -l /dev/serno
 test -c /dev/serno/OtherBSDTarget
 test ! -e /dev/da0s1
 fdisk -IB /dev/da0
@@ -14,14 +15,14 @@ LABEL
 disklabel -R -r da0s1 /tmp/otherbsd.label
 newfs /dev/da0s1a
 newfs_hammer2 -L ROOT /dev/da0s1d
-mkdir -p /mnt/target /mnt/source
-mount_hammer2 /dev/da0s1d@ROOT /mnt/target
-mkdir -p /mnt/target/boot
-mount /dev/da0s1a /mnt/target/boot
-mount_cd9660 /dev/cd0 /mnt/source
-root=/mnt/target
-cpdup -o /mnt/source/boot "$root/boot"
-cpdup -o /mnt/source "$root"
+mkdir -p /tmp/target /tmp/source
+mount_hammer2 /dev/da0s1d@ROOT /tmp/target
+mkdir -p /tmp/target/boot
+mount /dev/da0s1a /tmp/target/boot
+mount_cd9660 /dev/cd1 /tmp/source
+root=/tmp/target
+cpdup -o /tmp/source/boot "$root/boot"
+cpdup -o /tmp/source "$root"
 test -d "$root/etc.hdd"
 mv "$root/etc" "$root/etc.live"
 mv "$root/etc.hdd" "$root/etc"
@@ -36,7 +37,7 @@ chroot "$root" /bin/sh -c '
     conf=/usr/local/etc/pkg/repos/df-latest.conf
     if [ ! -f "$conf" ] && [ -f "$conf.sample" ]; then cp "$conf.sample" "$conf"; fi
 '
-chroot "$root" /bin/sh -s dragonfly < /tmp/otherbsd/xfce.sh
+chroot "$root" /bin/sh -s dragonfly < /otherbsd/xfce.sh
 umount "$root/dev"
 umount "$root/boot"
 umount "$root"
