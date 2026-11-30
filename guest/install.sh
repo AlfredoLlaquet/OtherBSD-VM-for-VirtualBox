@@ -46,7 +46,7 @@ midnightbsd|redbsd)
     done
     ;;
 esac
-newfs_msdos -F 32 /dev/ada1p2
+newfs_msdos -F 32 -c 1 /dev/ada1p2
 mount_msdosfs /dev/ada1p2 /mnt/esp
 mkdir -p /mnt/esp/EFI/BOOT
 cp "$root/boot/loader.efi" /mnt/esp/EFI/BOOT/BOOTX64.EFI
@@ -69,6 +69,10 @@ nextbsd|gershwin)
 redbsd|midnightbsd)
     if [ "$edition" = redbsd ]; then
         sh /tmp/otherbsd-recipe/redbrand.sh "$root" /media/input
+    fi
+    if [ "$edition" = midnightbsd ]; then
+        # The firstboot wizard checks this receipt; the script below installs its desktop.
+        touch "$root/etc/fbreceipt"
     fi
     cp /tmp/otherbsd-recipe/xfce.sh "$root/root/otherbsd-xfce.sh"
     printf 'ifconfig_em0="SYNCDHCP"\nsshd_enable="NO"\n' >> "$root/etc/rc.conf"

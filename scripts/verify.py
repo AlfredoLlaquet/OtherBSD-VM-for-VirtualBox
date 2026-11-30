@@ -121,11 +121,12 @@ def main():
     evidence.mkdir()
     os.environ["VBOX_USER_HOME"] = str(work / "vbox-profile")
     firmware, ram = CONFIG[edition]
+    graphics = "vboxvga" if edition in ("nextbsd", "gershwin") else "vmsvga"
     # The archive is the independent master. VirtualBox opens only its disposable extraction.
     vbox("createvm", "--name", NAME, "--ostype", "FreeBSD_64", "--basefolder", work / "machines", "--register")
     try:
         vbox("modifyvm", NAME, "--cpus", "1", "--memory", ram, "--ioapic", "on", "--firmware", firmware,
-             "--graphicscontroller", "vmsvga", "--vram", "128", "--accelerate-3d", "off", "--usb-ohci", "on",
+             "--graphicscontroller", graphics, "--vram", "128", "--accelerate-3d", "off", "--usb-ohci", "on",
              "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM", "--cableconnected1", "on",
              "--boot1", "disk", "--boot2", "none", "--boot3", "none", "--boot4", "none",
              "--uart1", "0x3f8", "4", "--uartmode1", "file", evidence / "serial.log")
@@ -144,7 +145,7 @@ def main():
             else:
                 control("poweroff")
         proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MiB · 1 vCPU · {firmware}\n"
-        proof += "Two disk-only boots. VMSVGA, 128 MiB VRAM, 3D off, USB Tablet, SATA/AHCI port 0, Intel 82540EM NAT.\n"
+        proof += f"Two disk-only boots. {graphics.upper()}, 128 MiB VRAM, 3D off, USB Tablet, SATA/AHCI port 0, Intel 82540EM NAT.\n"
         proof += ("Both boots opened the graphical Workspace.\n" if edition in ("nextbsd", "gershwin")
                   else "Xfce ran a terminal on both boots. A file in the desktop account survived the restart.\n")
         (evidence / "verification.txt").write_text(proof)

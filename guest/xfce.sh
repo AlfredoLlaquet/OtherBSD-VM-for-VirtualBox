@@ -5,8 +5,9 @@ edition=$1
 case "$edition" in
 midnightbsd)
     export ASSUME_ALWAYS_YES=yes
+    mport config set mirror_region us
     mport index
-    for package in xorg xfce4 xterm lightdm lightdm-gtk-greeter; do
+    for package in midnightbsd-desktop xterm; do
         mport install "$package"
     done
     ;;
@@ -43,9 +44,11 @@ chown desktop /home/desktop/.xinitrc /home/desktop/.xsession
 chmod 755 /home/desktop/.xinitrc /home/desktop/.xsession
 case "$edition" in
 midnightbsd)
-    printf 'lightdm_enable="YES"\n' >> /etc/rc.conf
-    mkdir -p /usr/local/etc/lightdm/lightdm.conf.d
-    printf '[Seat:*]\ngreeter-session=lightdm-gtk-greeter\nuser-session=xfce\nautologin-user=desktop\nautologin-session=xfce\n' > /usr/local/etc/lightdm/lightdm.conf.d/80-desktop.conf
+    printf 'mlogind_enable="YES"\n' >> /etc/rc.conf
+    conf=/usr/local/etc/mlogind.conf
+    [ -f "$conf" ] || cp "$conf.sample" "$conf"
+    sed -i '' -e '/^[[:space:]]*default_user[[:space:]]/d' -e '/^[[:space:]]*auto_login[[:space:]]/d' "$conf"
+    printf '\ndefault_user desktop\nauto_login yes\n' >> "$conf"
     ;;
 redbsd)
     home=/home/desktop

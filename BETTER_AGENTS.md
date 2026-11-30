@@ -33,3 +33,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 ## Change history
 
 - **November 30, 2026.** Created the public repository with the Unlicense and “Coming soon.” on main and in About. Branched development from the holding page. Modeled the desktop disk collection on the companion OpenBSD and FreeBSD projects. Added pinned upstream sources, guest installers, split-archive handling, and a VirtualBox test before publication.
+- **EFI and first-boot configuration.** The first install reached the EFI partition and the default FAT32 cluster size was too large. Set one sector per cluster in `guest/install.sh`. Use MidnightBSD’s own desktop metapackage, mlogind, and first-boot completion receipt. Both NextBSD media carry a VBoxGraphics driver for PCI 80ee:beef, so `scripts/verify.py` selects VBoxVGA for those guests.
