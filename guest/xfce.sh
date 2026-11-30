@@ -8,6 +8,14 @@ midnightbsd)
     mkdir -p /packages /var/db/mport
     mount_cd9660 /dev/cd0 /packages
     install -m 644 /packages/index.db /var/db/mport/index.db
+    # The upstream trust bundle uses a symlink as a sample file. mport expects
+    # the sample destination to exist when its source is a symbolic link.
+    mkdir -p /usr/local/share/certs /usr/local/etc/ssl
+    tar -xOf /packages/ca_root_nss-*.mport share/certs/ca-root-nss.crt > /usr/local/share/certs/ca-root-nss.crt
+    test -s /usr/local/share/certs/ca-root-nss.crt
+    if [ ! -e /usr/local/etc/ssl/cert.pem ]; then
+        ln -sf ../../share/certs/ca-root-nss.crt /usr/local/etc/ssl/cert.pem
+    fi
     for package in midnightbsd-desktop mlogind xterm; do
         mport install "$package"
     done
