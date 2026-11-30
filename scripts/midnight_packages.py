@@ -89,9 +89,23 @@ def install(work, disk, dvd):
                  "--type", kind, "--medium", path)
         vbox("startvm", name, "--type", "headless")
         deadline = time.monotonic() + 3600
+        completed = False
+        clean_shutdown = None
+        tail = b""
         with log.open("rb") as output:
             while 'VMState="running"' in vbox("showvminfo", name, "--machinereadable"):
-                print(output.read().decode(errors="replace"), end="", flush=True)
+                chunk = output.read()
+                print(chunk.decode(errors="replace"), end="", flush=True)
+                tail = (tail + chunk)[-65536:]
+                if not completed and b"OTHERBSD_STAGE=0" in tail.splitlines():
+                    completed = True
+                    tail = tail.split(b"OTHERBSD_STAGE=0", 1)[1]
+                if completed and clean_shutdown is None and b"All buffers synced." in tail:
+                    clean_shutdown = time.monotonic()
+                if clean_shutdown is not None and time.monotonic() - clean_shutdown >= 45:
+                    print("MidnightBSD finished disk synchronization. Powering off the halted VM.", flush=True)
+                    vbox("controlvm", name, "poweroff", quiet=True)
+                    break
                 if time.monotonic() > deadline:
                     vbox("controlvm", name, "screenshotpng", work / "console.png")
                     raise TimeoutError("MidnightBSD package installation exceeded an hour")
