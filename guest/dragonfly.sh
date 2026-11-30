@@ -1,0 +1,42 @@
+# Run from the official DragonFly live DVD, on a VM containing one new AHCI disk.
+set -eu
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin:/usr/local/sbin
+test -c /dev/serno/OtherBSDTarget
+test ! -e /dev/da0s1
+fdisk -IB /dev/da0
+disklabel -r -w -B /dev/da0s1 auto
+disklabel -r da0s1 | sed -E '/^[[:space:]]*[abd]:/d' > /tmp/otherbsd.label
+cat >> /tmp/otherbsd.label <<'LABEL'
+  a: 1G 0 4.2BSD
+  b: 2G * swap
+  d: * * HAMMER2
+LABEL
+disklabel -R -r da0s1 /tmp/otherbsd.label
+newfs /dev/da0s1a
+newfs_hammer2 -L ROOT /dev/da0s1d
+mkdir -p /mnt/target /mnt/source
+mount_hammer2 /dev/da0s1d@ROOT /mnt/target
+mkdir -p /mnt/target/boot
+mount /dev/da0s1a /mnt/target/boot
+mount_cd9660 /dev/cd0 /mnt/source
+root=/mnt/target
+cpdup -o /mnt/source/boot "$root/boot"
+cpdup -o /mnt/source "$root"
+test -d "$root/etc.hdd"
+mv "$root/etc" "$root/etc.live"
+mv "$root/etc.hdd" "$root/etc"
+pwd_mkdb -p -d "$root/etc" "$root/etc/master.passwd"
+if pw -V "$root/etc" usershow installer >/dev/null 2>&1; then pw -V "$root/etc" userdel installer; fi
+printf 'vfs.root.mountfrom="hammer2:da0s1d"\n' > "$root/boot/loader.conf"
+printf '/dev/da0s1a /boot ufs rw 1 1\n/dev/da0s1b none swap sw 0 0\n/dev/da0s1d / hammer2 rw 1 1\n' > "$root/etc/fstab"
+dhclient em0 || true
+cp -L /etc/resolv.conf "$root/etc/resolv.conf"
+mount -t devfs devfs "$root/dev"
+chroot "$root" /bin/sh -c '
+    conf=/usr/local/etc/pkg/repos/df-latest.conf
+    if [ ! -f "$conf" ] && [ -f "$conf.sample" ]; then cp "$conf.sample" "$conf"; fi
+'
+chroot "$root" /bin/sh -s dragonfly < /tmp/otherbsd/xfce.sh
+umount "$root/dev"
+umount "$root/boot"
+umount "$root"

@@ -1,0 +1,18 @@
+OtherBSD desktops for VirtualBox
+
+Created and directed by Alfredo Llaquet-Alsina. Implemented by ChatGPT.
+The Unlicense in LICENSE covers original scripts and documentation in this
+repository. The operating systems, kernels, applications, fonts, images,
+and other software on the virtual disks retain their respective licenses
+and upstream notices. Installed copyright and license files are preserved.
+
+MidnightBSD and its mports packages         https://www.midnightbsd.org/
+NextBSD and its native desktop             https://www.nextbsd.org/
+Gershwin Desktop and GNUstep               https://github.com/gershwin-desktop
+DragonFly BSD and its DPorts packages      https://www.dragonflybsd.org/
+RedBSD and its desktop                     https://www.redbsd.org/
+FreeBSD, including the build-only helper   https://www.freebsd.org/
+Xfce                                       https://xfce.org/
+
+These are independently prepared virtual disks. VirtualBox is a product of
+Oracle. VirtualBox and its Extension Pack are not included in the disks.

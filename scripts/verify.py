@@ -1,0 +1,159 @@
+"""Exercise an installed VDI without attaching installer media."""
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import time
+
+from PIL import Image
+
+CONFIG = {
+    "nextbsd": ("efi64", 6144), "gershwin": ("efi64", 6144),
+    "midnightbsd": ("efi64", 4096), "redbsd": ("efi64", 4096),
+    "dragonfly": ("bios", 4096),
+}
+NAME = "OtherBSD-desktop"
+
+
+def vbox(*args, quiet=False):
+    result = subprocess.run(["VBoxManage", *map(str, args)], capture_output=True, text=True, timeout=90)
+    if result.returncode and not quiet:
+        raise RuntimeError(result.stderr.strip() or result.stdout.strip())
+    return result.stdout
+
+
+def control(*args):
+    return vbox("controlvm", NAME, *args)
+
+
+def keys(*codes):
+    control("keyboardputscancode", *codes)
+
+
+def enter():
+    keys("1c", "9c")
+
+
+def write(text):
+    control("keyboardputstring", text)
+    enter()
+
+
+def capture(path):
+    for _ in range(10):
+        try:
+            control("screenshotpng", path)
+            with Image.open(path) as image:
+                colors = len(image.convert("RGB").resize((160, 120)).getcolors(20000))
+            result = subprocess.run(["tesseract", str(path), "stdout", "--psm", "11"],
+                                    text=True, capture_output=True, timeout=20)
+            return colors, result.stdout.strip()
+        except (OSError, RuntimeError):
+            status = vbox("showvminfo", NAME, "--machinereadable")
+            if 'VMState="running"' not in status:
+                raise RuntimeError("VirtualBox guest stopped: " + next(
+                    (line for line in status.splitlines() if line.startswith("VMState=")), "unknown"))
+            time.sleep(2)
+    raise RuntimeError("VirtualBox framebuffer unavailable")
+
+
+def check(edition, evidence, number):
+    shot = evidence / f"boot-{number}.png"
+    deadline = time.monotonic() + 360
+    last = ""
+    native = edition in ("nextbsd", "gershwin")
+    attempts = 0
+    time.sleep(25)
+    while time.monotonic() < deadline:
+        colors, words = capture(shot)
+        if last != words:
+            print(f"Boot {number}, {colors} colors: {words[:650]}", flush=True)
+            last = words
+        if colors < 100:
+            time.sleep(8)
+            continue
+        if native:
+            # Require the signed-in file manager and a second piece of its desktop.
+            text = words.lower()
+            if ("workspace" in text and re.search(r'\b(file|applications|home|services|computer|trash|view)\b', text)
+                    and not re.search(r'passwor|log\s?in|sign\s?in', text)):
+                if number == 1:
+                    shutil.copyfile(shot, evidence / "desktop.png")
+                return words
+            if attempts < 4:
+                if number == 1 and attempts == 0:
+                    shutil.copyfile(shot, evidence / "greeter.png")
+                if attempts % 2:
+                    write("admin")
+                enter()
+                attempts += 1
+                time.sleep(12)
+        else:
+            if number == 1 and attempts == 0:
+                shutil.copyfile(shot, evidence / "desktop.png")
+            # Xfce's Run Program dialog starts a real terminal on the guest display.
+            keys("38", "3c", "bc", "b8")
+            time.sleep(2)
+            write("xterm -geometry 76x18 -fn 10x20")
+            time.sleep(3)
+            marker = "DESKTOP" + ("FIRST" if number == 1 else "AGAIN")
+            condition = "touch ~/.otherbsd-test" if number == 1 else "test -f ~/.otherbsd-test"
+            # Split the token so the echoed command cannot pass its own screen test.
+            write(f'test -n "$DISPLAY" && pgrep -x xfce4-panel && {condition} && sync && echo DESK"TOP"{marker[7:]}')
+            time.sleep(2)
+            terminal = evidence / f"terminal-{number}.png"
+            _, result = capture(terminal)
+            if any(re.sub(r"\s+", "", line).upper() == marker for line in result.splitlines()):
+                return result
+            print("Terminal OCR:", result[-750:], flush=True)
+            keys("01", "81")
+            attempts += 1
+        time.sleep(7)
+    raise RuntimeError(f"No verified {edition} desktop on boot {number}. Last screen:\n{last}")
+
+
+def main():
+    edition, location = sys.argv[1:]
+    work = Path(location).resolve()
+    evidence = work / "evidence"
+    evidence.mkdir()
+    os.environ["VBOX_USER_HOME"] = str(work / "vbox-profile")
+    firmware, ram = CONFIG[edition]
+    # The archive is the independent master. VirtualBox opens only its disposable extraction.
+    vbox("createvm", "--name", NAME, "--ostype", "FreeBSD_64", "--basefolder", work / "machines", "--register")
+    try:
+        vbox("modifyvm", NAME, "--cpus", "1", "--memory", ram, "--ioapic", "on", "--firmware", firmware,
+             "--graphicscontroller", "vmsvga", "--vram", "128", "--accelerate-3d", "off", "--usb-ohci", "on",
+             "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM", "--cableconnected1", "on",
+             "--boot1", "disk", "--boot2", "none", "--boot3", "none", "--boot4", "none",
+             "--uart1", "0x3f8", "4", "--uartmode1", "file", evidence / "serial.log")
+        vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "1")
+        vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd",
+             "--medium", work / (edition + "-amd64.vdi"))
+        observations = []
+        for number in (1, 2):
+            vbox("startvm", NAME, "--type", "headless")
+            observations.append(check(edition, evidence, number))
+            control("acpipowerbutton")
+            for _ in range(12):
+                time.sleep(2)
+                if 'VMState="poweroff"' in vbox("showvminfo", NAME, "--machinereadable"):
+                    break
+            else:
+                control("poweroff")
+        proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MiB · 1 vCPU · {firmware}\n"
+        proof += "Two disk-only boots. VMSVGA, 128 MiB VRAM, 3D off, USB Tablet, SATA/AHCI port 0, Intel 82540EM NAT.\n"
+        proof += ("Both boots opened the graphical Workspace.\n" if edition in ("nextbsd", "gershwin")
+                  else "Xfce ran a terminal on both boots. A file in the desktop account survived the restart.\n")
+        (evidence / "verification.txt").write_text(proof)
+    finally:
+        vbox("controlvm", NAME, "poweroff", quiet=True)
+        for path in (work / "machines" / NAME / "Logs").glob("VBox.log*"):
+            shutil.copyfile(path, evidence / path.name)
+        vbox("unregistervm", NAME, quiet=True)
+
+
+if __name__ == "__main__":
+    main()

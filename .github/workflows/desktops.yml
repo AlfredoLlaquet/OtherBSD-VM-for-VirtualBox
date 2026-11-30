@@ -1,0 +1,107 @@
+name: Build and test desktop disks
+on:
+  push:
+    branches: [development]
+permissions:
+  contents: read
+jobs:
+  select:
+    if: contains(github.event.head_commit.message, '[build ') || contains(github.event.head_commit.message, '[test ')
+    runs-on: ubuntu-24.04
+    outputs:
+      editions: ${{ steps.select.outputs.editions }}
+      source: ${{ steps.select.outputs.source }}
+    steps:
+      - id: select
+        env:
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          editions = ['midnightbsd', 'nextbsd', 'gershwin', 'dragonfly', 'redbsd']
+          mode, selected, run = re.search(r'\[(build|test) ([a-z,]+)(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
+          values = editions if selected == 'all' else selected.split(',')
+          assert values and all(v in editions for v in values)
+          assert (mode == 'test') == bool(run)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print('editions=' + json.dumps(values), file=output)
+              print('source=' + (run or ''), file=output)
+          PY
+  build:
+    needs: select
+    if: needs.select.outputs.source == ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.select.outputs.editions) }}
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - run: bash scripts/host.sh
+      - name: Install from checked media and export VDI
+        run: python3 -u scripts/build.py "${{ matrix.edition }}" "$RUNNER_TEMP/build"
+      - name: Verify archive
+        run: bash scripts/archive.sh "$RUNNER_TEMP/build" "${{ matrix.edition }}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: disk-${{ matrix.edition }}
+          path: ${{ runner.temp }}/build/archive/
+          compression-level: 0
+          retention-days: 7
+          if-no-files-found: error
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: install-log-${{ matrix.edition }}
+          path: |
+            ${{ runner.temp }}/build/*.log
+            ${{ runner.temp }}/build/console.ppm
+          retention-days: 7
+          if-no-files-found: ignore
+  verify:
+    needs: [select, build]
+    if: always() && !cancelled() && needs.select.result == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.select.outputs.editions) }}
+    permissions:
+      actions: read
+      contents: write
+    env:
+      EDITION: ${{ matrix.edition }}
+      SOURCE: ${{ needs.select.outputs.source || github.run_id }}
+    steps:
+      - uses: actions/checkout@v6
+        with: {persist-credentials: false}
+      - uses: actions/download-artifact@v5
+        with:
+          name: disk-${{ matrix.edition }}
+          path: ${{ runner.temp }}/check/archive
+          github-token: ${{ github.token }}
+          run-id: ${{ env.SOURCE }}
+      - run: bash scripts/host.sh
+      - name: Extract and check VDI digest
+        working-directory: ${{ runner.temp }}/check
+        run: |
+          (cd archive && sha256sum -c SHA256SUMS)
+          7z x -bd "archive/$EDITION-amd64.7z.001" > /dev/null
+          sha256sum -c archive/VDI.sha256
+      - run: bash scripts/vbox-host.sh
+      - name: Exercise the installed session in VirtualBox
+        run: /usr/bin/python3 -u scripts/verify.py "$EDITION" "$RUNNER_TEMP/check"
+      - name: Publish verified development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash scripts/publish.sh "$EDITION" "$SOURCE" "$RUNNER_TEMP/check"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: vbox-${{ matrix.edition }}
+          path: ${{ runner.temp }}/check/evidence/
+          retention-days: 7
+          if-no-files-found: ignore

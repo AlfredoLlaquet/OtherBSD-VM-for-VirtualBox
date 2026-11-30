@@ -1,0 +1,35 @@
+In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
+
+# Maintaining OtherBSD desktops for VirtualBox
+
+Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verbatim. Record each change here and update the file map in the same commit. The public holding page lives on `main`. Build, test, and document the editions on `development`. Commit the documentation and recipes here. Publish large VM disks as development prerelease assets.
+
+## Image and documentation decisions
+
+- Use the named upstream system and desktop for each edition. Record the exact media used, digest, hardware settings, and sign-in procedure. Credit each upstream project and retain its installed licenses.
+- Keep the desktop disk writable. An installer, a text login, and a picture of a login window each prove different things. Link a desktop download after checking the installed session on VirtualBox with the ISO disconnected.
+- Keep ordinary setup above the README’s Nerd Section. Include actual screenshots, download sizes, checksums, and limitations as the evidence becomes available.
+- Build commands can create or format only the fresh guest disks allocated by the workflow. Test a disposable copy. The release archive keeps the bytes that were verified.
+
+## Repository map
+
+| Path | Purpose |
+| --- | --- |
+| `AGENTS.md` | Direct editors to this maintenance record. |
+| `BETTER_AGENTS.md` | Track decisions, their implementation, the file map, and change history. |
+| `README.md` | Edition index, VirtualBox setup, sign-in, and build information. |
+| `LICENSE` | The Unlicense for original project work. |
+| `THIRD-PARTY-NOTICES.txt` | Identify the systems and desktop software distributed under their own terms. |
+| `.github/workflows/desktops.yml` | Select, build, archive, test, and publish requested development editions. |
+| `scripts/build.py` | Fetch verified inputs, start a disposable build VM, and compare the exported VDI with the source disk. |
+| `scripts/host.sh`, `scripts/vbox-host.sh` | Prepare the Linux build runner and install the checksum-pinned VirtualBox verifier. |
+| `guest/install.sh` | Install NextBSD, Gershwin, MidnightBSD, or the RedBSD desktop from its distribution medium onto the second disk of a FreeBSD helper. |
+| `guest/dragonfly.sh` | Install DragonFly and Xfce from the DragonFly live system onto a blank disk. |
+| `guest/redbrand.sh` | Install RedBSD’s upstream loader graphics and desktop wallpaper. |
+| `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
+| `scripts/verify.py` | Boot an extracted disk under VirtualBox, exercise its graphical session, and capture evidence. |
+| `scripts/archive.sh`, `scripts/publish.sh` | Compress the checked disk, verify the extracted bytes, and publish measured release assets. |
+
+## Change history
+
+- **November 30, 2026.** Created the public repository with the Unlicense and “Coming soon.” on main and in About. Branched development from the holding page. Modeled the desktop disk collection on the companion OpenBSD and FreeBSD projects. Added pinned upstream sources, guest installers, split-archive handling, and a VirtualBox test before publication.
