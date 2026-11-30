@@ -28,6 +28,12 @@ if [ "$edition" = redbsd ]; then
 fi
 
 if [ "$edition" = dragonfly ]; then
+    # Xorg's UNIX sockets are temporary. Start each boot with a clean /tmp.
+    test -d "$root/tmp" && test ! -L "$root/tmp"
+    chmod 1777 "$root/tmp"
+    if ! awk '$2 == "/tmp" { found=1 } END { exit !found }' "$root/etc/fstab"; then
+        printf 'tmpfs /tmp tmpfs rw,nosuid,noexec,nodev 0 0\n' >> "$root/etc/fstab"
+    fi
     # The fixed virtual keyboard and pointer can use DragonFly's console drivers.
     cat > "$directory/30-virtualbox-input.conf" <<'XORG'
 Section "ServerFlags"
