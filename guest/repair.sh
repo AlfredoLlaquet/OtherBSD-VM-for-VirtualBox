@@ -9,7 +9,7 @@ test -x /mnt/disk/usr/local/bin/xfce4-panel
 test -f /mnt/disk/usr/local/lib/xorg/modules/drivers/scfb_drv.so
 sh /tmp/otherbsd-recipe/display.sh /mnt/disk "$edition"
 if [ "$edition" = redbsd ]; then
-    sh /tmp/otherbsd-recipe/red-background.sh /mnt/disk
+    sh -x /tmp/otherbsd-recipe/red-background.sh /mnt/disk
 fi
 sync
 umount /mnt/disk
