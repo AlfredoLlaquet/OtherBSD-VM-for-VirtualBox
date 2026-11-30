@@ -20,6 +20,7 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 | --- | --- | ---: | --- | --- |
 | [NextBSD Desktop](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/nextbsd-amd64.7z.001) | 0.77 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/SHA256SUMS) |
 | [NextBSD with Gershwin](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/gershwin-amd64.7z.001) | 1.83 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/SHA256SUMS) |
+| [DragonFly BSD with Xfce](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-dragonfly-46503348479) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/dragonfly-amd64.7z.001) | 1.49 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/SHA256SUMS) |
 | [RedBSD desktop edition](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/redbsd-amd64.7z.001) | 1.72 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/SHA256SUMS) |
 
 <details>
@@ -32,6 +33,10 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 **NextBSD with Gershwin**
 
 ![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
+
+**DragonFly BSD with Xfce**
+
+![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png)
 
 **RedBSD desktop edition**
 
