@@ -1,6 +1,6 @@
 # Other BSD desktops for VirtualBox
 
-This project prepares installed amd64 virtual disks for five desktop editions. A disk appears in the download table after it boots from its own storage and opens its desktop in VirtualBox. The edition list below identifies the upstream systems used for the builds.
+Download five installed amd64 virtual disks for VirtualBox. Every edition below opened its desktop on two disk-only boots in Oracle VirtualBox 7.2.22. Each download includes a screenshot, a boot record, and SHA-256 checksums.
 
 Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
@@ -18,6 +18,7 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 | Edition | 7-Zip download | Archive size | Desktop | Verification |
 | --- | --- | ---: | --- | --- |
+| [MidnightBSD with Xfce](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-midnightbsd-46502614088) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/midnightbsd-amd64.7z.001) | 1.37 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/SHA256SUMS) |
 | [NextBSD Desktop](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/nextbsd-amd64.7z.001) | 0.77 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/SHA256SUMS) |
 | [NextBSD with Gershwin](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/gershwin-amd64.7z.001) | 1.83 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/SHA256SUMS) |
 | [DragonFly BSD with Xfce](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-dragonfly-46503348479) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/dragonfly-amd64.7z.001) | 1.49 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/SHA256SUMS) |
@@ -25,6 +26,10 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 <details>
 <summary>View desktop screenshots</summary>
+
+**MidnightBSD with Xfce**
+
+![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png)
 
 **NextBSD Desktop**
 
@@ -95,7 +100,7 @@ The accounts are local to your copy of the disk. On the Xfce editions, use `pass
 
 The build pins each installer by SHA-256, produces a writable disk, and compares the exported VDI with the installed disk sector for sector. The download contains the original disk. VirtualBox testing runs on a separate extraction with no installer attached.
 
-The NextBSD variants use their respective upstream root filesystems, Workspace implementations, and EFI loaders. MidnightBSD uses its own desktop package and login manager. DragonFly uses its own kernel, a HAMMER2 root, and an Xfce session. The desktop-focused RedBSD build uses the FreeBSD base and kernel identified in RedBSD’s installer manifest, RedBSD’s boot graphics and wallpaper, and Xfce. Its installed software targets ordinary desktop use.
+The NextBSD variants use their respective upstream root filesystems, Workspace implementations, and EFI loaders. MidnightBSD uses its own desktop package and login manager. DragonFly uses its own kernel, a HAMMER2 root, and an Xfce session. The desktop-focused RedBSD build uses the FreeBSD base and kernel identified in RedBSD’s installer manifest, RedBSD’s boot graphics and wallpaper, and Xfce. Its package selection includes the graphical login, Xorg, Xfce, and terminals for ordinary desktop use.
 
 Each published edition includes `SHA256SUMS` for the archive parts, `VDI.sha256` for the extracted disk, a desktop screenshot, and a VirtualBox verification record. From the download directory, Linux can check the parts with `sha256sum -c SHA256SUMS`. On FreeBSD use `sha256sum -c SHA256SUMS` if GNU coreutils is installed, or run `sha256 -q filename` and compare the digest with the corresponding line. On macOS use `shasum -a 256 -c SHA256SUMS`. Put the extracted disk alongside `VDI.sha256` to check it the same way.
 
