@@ -48,9 +48,10 @@ def capture(path):
             with Image.open(path) as image:
                 colors = len(image.convert("RGB").resize((160, 120)).getcolors(20000))
             result = subprocess.run(["tesseract", str(path), "stdout", "--psm", "11"],
-                                    text=True, capture_output=True, timeout=20)
+                                    text=True, capture_output=True, timeout=20,
+                                    env={**os.environ, "OMP_THREAD_LIMIT": "1"})
             return colors, result.stdout.strip()
-        except (OSError, RuntimeError):
+        except (OSError, RuntimeError, subprocess.TimeoutExpired):
             status = vbox("showvminfo", NAME, "--machinereadable")
             if 'VMState="running"' not in status:
                 raise RuntimeError("VirtualBox guest stopped: " + next(

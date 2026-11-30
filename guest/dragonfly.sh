@@ -47,6 +47,7 @@ chroot "$root" /bin/sh -c '
     conf=/usr/local/etc/pkg/repos/df-latest.conf
     if [ ! -f "$conf" ] && [ -f "$conf.sample" ]; then cp "$conf.sample" "$conf"; fi
 '
+sh /tmp/otherbsd/display.sh "$root" dragonfly
 chroot "$root" /bin/sh -s dragonfly < /tmp/otherbsd/xfce.sh
 umount "$root/dev"
 umount "$root/boot"

@@ -1,19 +1,23 @@
-# Configure the VirtualBox video adapter in a mounted, installed EFI guest.
+# Configure the fixed VirtualBox video adapter in a mounted guest.
 set -eu
 root=$1
 edition=$2
-case "$edition" in redbsd|midnightbsd) ;; *) exit 1 ;; esac
+case "$edition" in
+    redbsd|midnightbsd) driver=scfb ;;
+    dragonfly) driver=vesa ;;
+    *) exit 1 ;;
+esac
 directory="$root/usr/local/etc/X11/xorg.conf.d"
 mkdir -p "$directory"
-cat > "$directory/20-virtualbox-framebuffer.conf" <<'XORG'
+cat > "$directory/20-virtualbox-framebuffer.conf" <<XORG
 Section "Device"
-    Identifier "VirtualBox EFI video"
-    Driver "scfb"
+    Identifier "VirtualBox video"
+    Driver "$driver"
     BusID "PCI:0:2:0"
 EndSection
 Section "Screen"
     Identifier "VirtualBox screen"
-    Device "VirtualBox EFI video"
+    Device "VirtualBox video"
     DefaultDepth 24
 EndSection
 XORG

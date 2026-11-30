@@ -39,16 +39,23 @@ def install(work, helper, source, recipe, target):
         with serial.open("rb") as stream:
             while 'VMState="running"' in vbox("showvminfo", NAME, "--machinereadable"):
                 print(stream.read().decode(errors="replace"), end="", flush=True)
-                if time.monotonic() > next_capture:
+                if not recipe_started and time.monotonic() > next_capture:
                     picture = work / "console.png"
                     vbox("controlvm", NAME, "screenshotpng", picture)
-                    ocr = subprocess.run(["tesseract", str(picture), "stdout", "--psm", "6"],
-                                         capture_output=True, text=True, timeout=15)
+                    try:
+                        ocr = subprocess.run(["tesseract", str(picture), "stdout", "--psm", "6"],
+                                             capture_output=True, text=True, timeout=20,
+                                             env={**os.environ, "OMP_THREAD_LIMIT": "1"})
+                    except subprocess.TimeoutExpired:
+                        if time.monotonic() > deadline:
+                            raise TimeoutError("DragonFly boot did not complete")
+                        next_capture = time.monotonic() + 10
+                        continue
                     print("Guest screen:", ocr.stdout.strip()[-1800:], flush=True)
                     words = ocr.stdout.lower()
-                    if not recipe_started and ("mountroot>" in words or "root mount failed" in words):
+                    if ("mountroot>" in words or "root mount failed" in words):
                         raise RuntimeError("DragonFly helper could not mount its own root disk")
-                    if not recipe_started and ("login:" in words or "login :" in words):
+                    if ("login:" in words or "login :" in words):
                         def line(command):
                             vbox("controlvm", NAME, "keyboardputstring", command)
                             vbox("controlvm", NAME, "keyboardputscancode", "1c", "9c")
@@ -60,11 +67,11 @@ def install(work, helper, source, recipe, target):
                         line("mount -t cd9660 /dev/cd1 /tmp/otherbsd")
                         line("sh /tmp/otherbsd/start.sh")
                         recipe_started = True
-                    if not recipe_started and "booting in" in words:
+                    if "booting in" in words:
                         vbox("controlvm", NAME, "keyboardputscancode", "1c", "9c")
                     if not recipe_started and time.monotonic() - started > 300:
                         raise RuntimeError("The disposable DragonFly helper's login did not appear")
-                    next_capture = time.monotonic() + (60 if recipe_started else 12)
+                    next_capture = time.monotonic() + 12
                 if time.monotonic() > deadline:
                     raise TimeoutError("DragonFly installation exceeded the build time limit")
                 time.sleep(4)
