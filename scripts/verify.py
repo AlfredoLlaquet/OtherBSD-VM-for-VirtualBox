@@ -119,12 +119,19 @@ def check(edition, evidence, number):
             time.sleep(3)
             marker = "DESKTOP" + ("FIRST" if number == 1 else "AGAIN")
             condition = "touch ~/.otherbsd-test" if number == 1 else "test -f ~/.otherbsd-test"
-            # Split the token so the echoed command cannot pass its own screen test.
-            write(f'test -n "$DISPLAY" && pgrep -x xfce4-panel && {condition} && sync && echo DESK"TOP"{marker[7:]}')
+            # Change the real terminal's background only if the guest-side checks succeed.
+            # This also gives a legible signal when a guest's bitmap font is hard for OCR.
+            color = "6a3d9a" if number == 1 else "087f5b"
+            write(f'test -n "$DISPLAY" && pgrep -x xfce4-panel >/dev/null && {condition} && sync'
+                  + f" && printf '\\033]11;#{color}\\007' && echo DESK" + '"TOP"' + marker[7:])
             time.sleep(2)
             terminal = evidence / f"terminal-{number}.png"
             _, result = capture(terminal)
-            if any(re.sub(r"\s+", "", line).upper() == marker for line in result.splitlines()):
+            with Image.open(terminal) as screenshot:
+                target_color = tuple(bytes.fromhex(color))
+                color_count = screenshot.convert("RGB").getcolors(screenshot.width * screenshot.height)
+                changed_terminal = any(value == target_color and count >= 10000 for count, value in color_count)
+            if changed_terminal or any(re.sub(r"\s+", "", line).upper() == marker for line in result.splitlines()):
                 write("exit")
                 time.sleep(2)
                 if number == 1 or edition == "redbsd":
@@ -139,6 +146,8 @@ def check(edition, evidence, number):
                             raise RuntimeError("The RedBSD wallpaper was not displayed")
                 return result
             print("Terminal OCR:", result[-750:], flush=True)
+            if "xterm" in result.lower():
+                write("exit")
             keys("01", "81")
             attempts += 1
         time.sleep(7)
