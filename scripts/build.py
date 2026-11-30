@@ -163,6 +163,8 @@ def main():
     cli.add_argument("work", type=Path, help="a new build directory with at least 40 GiB free")
     cli.add_argument("--repair", type=Path, help="a digest-checked existing RedBSD or MidnightBSD VDI")
     args = cli.parse_args()
+    if args.repair and args.edition not in ("redbsd", "midnightbsd"):
+        cli.error("A display repair applies to installed RedBSD and MidnightBSD disks")
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     edition = args.edition
@@ -193,8 +195,6 @@ def main():
         native_disk.unlink()
     else:
         if args.repair:
-            if edition not in ("redbsd", "midnightbsd"):
-                cli.error("A display repair applies to installed RedBSD and MidnightBSD disks")
             run("qemu-img", "convert", "-f", "vdi", "-O", "qcow2", args.repair, disk)
             run("qemu-img", "compare", "-f", "vdi", "-F", "qcow2", args.repair, disk)
         else:

@@ -69,6 +69,7 @@ nextbsd|gershwin)
 redbsd|midnightbsd)
     if [ "$edition" = redbsd ]; then
         sh /tmp/otherbsd-recipe/redbrand.sh "$root" /media/input
+        cp /tmp/otherbsd-recipe/red-background.sh "$root/root/otherbsd-red-background.sh"
     fi
     if [ "$edition" = midnightbsd ]; then
         # The firstboot wizard checks this receipt; the script below installs its desktop.

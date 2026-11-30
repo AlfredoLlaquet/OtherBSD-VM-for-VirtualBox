@@ -27,8 +27,8 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `scripts/midnight_packages.py` | Read the official mport index, fetch the desktop dependency set by SHA-256, and assemble a package DVD for the native installer. |
 | `scripts/dragonfly_vbox.py` | Boot a temporary DragonFly helper from IDE, mount the pristine distribution DVD, and install a separate SATA target. Record the guest screen and serial output. |
 | `guest/dragonfly.sh` | Install DragonFly from the pristine DVD and add Xfce with native DPorts on a blank disk. |
-| `guest/display.sh`, `guest/repair.sh` | Bind the EFI framebuffer to VirtualBox’s PCI graphics slot and apply this setting to a newly converted, identity-checked archived disk. |
-| `guest/redbrand.sh` | Install RedBSD’s upstream loader graphics and desktop wallpaper. |
+| `guest/display.sh`, `guest/repair.sh` | Bind the EFI framebuffer or BIOS VESA driver to VirtualBox’s PCI graphics slot and apply this setting to a newly converted, identity-checked archived disk. |
+| `guest/redbrand.sh`, `guest/red-background.sh` | Install RedBSD’s upstream loader graphics and use its wallpaper as the Xfce package’s default background. |
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
 | `scripts/verify.py` | Boot an extracted disk under VirtualBox, exercise its graphical session, and capture evidence. |
 | `scripts/archive.sh`, `scripts/publish.sh` | Compress the checked disk, verify the extracted bytes, and publish measured release assets. |
@@ -54,3 +54,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **Reproduction and source attribution.** Documented the build, test, and publication-retry inputs. An automated draft uses the disk build’s own commit as its target, and publication supplies links to both the source build and the actual VirtualBox test.
 - **Exact Xorg binding and disk repair.** The RedBSD display-manager log identified the correct Xfce session, and Xorg requested an explicit framebuffer bus ID. The common EFI graphics file now identifies PCI 0:2:0 and the matching Screen section. A repair run checks an existing archive, copies its VDI, applies this change, and repeats export, archive, and graphical verification.
 - **Keep installation independent of screen reading.** DragonFly formatted the target, copied its official release, and was extracting Xfce dependencies when an optional OCR call timed out. Stop reading the helper’s screen as soon as the installer starts and follow the serial transaction thereafter. Select the installed VESA driver and VirtualBox PCI slot for DragonFly’s BIOS display.
+- **RedBSD wallpaper and graphical evidence.** An installed Xfce terminal passed both boots, but the screenshot still showed the stock Xfce mouse. Set the default image used by the installed Xfce binary, keep the original wallpaper selectable, and require the RedBSD color signature in screenshots on both boots.

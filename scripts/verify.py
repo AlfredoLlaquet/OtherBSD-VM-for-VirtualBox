@@ -7,7 +7,7 @@ import subprocess
 import sys
 import time
 
-from PIL import Image
+from PIL import Image, ImageStat
 
 CONFIG = {
     "nextbsd": ("efi64", 6144), "gershwin": ("efi64", 6144),
@@ -127,8 +127,16 @@ def check(edition, evidence, number):
             if any(re.sub(r"\s+", "", line).upper() == marker for line in result.splitlines()):
                 write("exit")
                 time.sleep(2)
-                if number == 1:
-                    capture(evidence / "desktop.png")
+                if number == 1 or edition == "redbsd":
+                    background = evidence / ("desktop.png" if number == 1 else "desktop-2.png")
+                    capture(background)
+                    if edition == "redbsd":
+                        with Image.open(background) as screen:
+                            width, height = screen.size
+                            center = screen.convert("RGB").crop((width // 5, height // 5, 4 * width // 5, 4 * height // 5))
+                            red, green, blue = ImageStat.Stat(center).mean
+                        if red < 1.5 * max(green, blue):
+                            raise RuntimeError("The RedBSD wallpaper was not displayed")
                 return result
             print("Terminal OCR:", result[-750:], flush=True)
             keys("01", "81")

@@ -62,24 +62,8 @@ midnightbsd)
     printf '\ndefault_user desktop\nauto_login yes\n' >> "$conf"
     ;;
 redbsd)
-    home=/home/desktop
-    mkdir -p "$home/.config/autostart" "$home/.local/bin"
-    cat > "$home/.local/bin/redbsd-background" <<'WALL'
-#!/bin/sh
-background=/usr/local/share/backgrounds/redbsd/background1.png
-for attempt in 1 2 3 4 5 6 7 8 9 10; do
-    keys=$(xfconf-query -c xfce4-desktop -l | grep '/last-image$')
-    if [ -n "$keys" ]; then
-        for key in $keys; do xfconf-query -c xfce4-desktop -p "$key" -s "$background" || exit 1; done
-        rm -f "$HOME/.config/autostart/redbsd-background.desktop"
-        exit 0
-    fi
-    sleep 2
-done
-WALL
-    chmod 755 "$home/.local/bin/redbsd-background"
-    printf '[Desktop Entry]\nType=Application\nName=RedBSD background\nExec=/home/desktop/.local/bin/redbsd-background\n' > "$home/.config/autostart/redbsd-background.desktop"
-    chown -R desktop "$home/.config" "$home/.local"
+    /bin/sh /root/otherbsd-red-background.sh /
+    rm /root/otherbsd-red-background.sh
     printf 'sddm_enable="YES"\n' >> /etc/rc.conf
     mkdir -p /usr/local/etc/sddm.conf.d
     printf '[Autologin]\nUser=desktop\nSession=xfce.desktop\n' > /usr/local/etc/sddm.conf.d/80-desktop.conf
