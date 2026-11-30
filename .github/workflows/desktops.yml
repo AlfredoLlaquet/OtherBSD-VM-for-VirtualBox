@@ -6,10 +6,11 @@ permissions:
   contents: read
 jobs:
   select:
-    if: contains(github.event.head_commit.message, '[build ') || contains(github.event.head_commit.message, '[test ') || contains(github.event.head_commit.message, '[publish ')
+    if: contains(github.event.head_commit.message, '[build ') || contains(github.event.head_commit.message, '[test ') || contains(github.event.head_commit.message, '[publish ') || contains(github.event.head_commit.message, '[repair ')
     runs-on: ubuntu-24.04
     outputs:
       editions: ${{ steps.select.outputs.editions }}
+      mode: ${{ steps.select.outputs.mode }}
       source: ${{ steps.select.outputs.source }}
       evidence: ${{ steps.select.outputs.evidence }}
     steps:
@@ -20,20 +21,24 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           editions = ['midnightbsd', 'nextbsd', 'gershwin', 'dragonfly', 'redbsd']
-          mode, selected, run, evidence = re.search(r'\[(build|test|publish) ([a-z,]+)(?: ([0-9]+))?(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
+          mode, selected, run, evidence = re.search(r'\[(build|test|publish|repair) ([a-z,]+)(?: ([0-9]+))?(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
           values = editions if selected == 'all' else selected.split(',')
           assert values and all(v in editions for v in values)
           assert (mode != 'build') == bool(run)
           assert (mode == 'publish') == bool(evidence)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
               print('editions=' + json.dumps(values), file=output)
+              print('mode=' + mode, file=output)
               print('source=' + (run or ''), file=output)
               print('evidence=' + (evidence or ''), file=output)
           PY
   build:
     needs: select
-    if: needs.select.outputs.source == ''
+    if: needs.select.outputs.mode == 'build' || needs.select.outputs.mode == 'repair'
     runs-on: ubuntu-24.04
+    permissions:
+      actions: read
+      contents: read
     timeout-minutes: 170
     strategy:
       fail-fast: false
@@ -45,7 +50,25 @@ jobs:
       - run: bash scripts/host.sh
       - if: matrix.edition == 'dragonfly'
         run: bash scripts/vbox-host.sh
-      - name: Install from checked media and export VDI
+      - if: needs.select.outputs.mode == 'repair'
+        uses: actions/download-artifact@v5
+        with:
+          name: disk-${{ matrix.edition }}
+          path: ${{ runner.temp }}/repair-archive
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.select.outputs.source }}
+      - if: needs.select.outputs.mode == 'repair'
+        name: Repair a digest-checked copy of the installed EFI disk
+        env:
+          EDITION: ${{ matrix.edition }}
+        run: |
+          cd "$RUNNER_TEMP"
+          (cd repair-archive && sha256sum -c SHA256SUMS)
+          7z x -bd "repair-archive/$EDITION-amd64.7z.001" > /dev/null
+          sha256sum -c repair-archive/VDI.sha256
+          python3 -u "$GITHUB_WORKSPACE/scripts/build.py" "$EDITION" "$RUNNER_TEMP/build" --repair "$RUNNER_TEMP/$EDITION-amd64.vdi"
+      - if: needs.select.outputs.mode == 'build'
+        name: Install from checked media and export VDI
         run: python3 -u scripts/build.py "${{ matrix.edition }}" "$RUNNER_TEMP/build"
       - name: Verify archive
         run: bash scripts/archive.sh "$RUNNER_TEMP/build" "${{ matrix.edition }}"
@@ -80,7 +103,7 @@ jobs:
       contents: write
     env:
       EDITION: ${{ matrix.edition }}
-      SOURCE: ${{ needs.select.outputs.source || github.run_id }}
+      SOURCE: ${{ needs.select.outputs.mode == 'repair' && github.run_id || needs.select.outputs.source || github.run_id }}
       EVIDENCE: ${{ needs.select.outputs.evidence }}
     steps:
       - uses: actions/checkout@v6

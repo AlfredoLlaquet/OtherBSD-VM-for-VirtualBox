@@ -76,6 +76,7 @@ redbsd|midnightbsd)
         cp "$root/boot/loader.conf" "$root/boot/loader.conf.otherbsd"
         printf 'boot_multicons="YES"\nboot_serial="YES"\nconsole="comconsole,efi"\n' >> "$root/boot/loader.conf"
     fi
+    sh /tmp/otherbsd-recipe/display.sh "$root" "$edition"
     cp /tmp/otherbsd-recipe/xfce.sh "$root/root/otherbsd-xfce.sh"
     printf 'ifconfig_em0="SYNCDHCP"\nsshd_enable="NO"\n' >> "$root/etc/rc.conf"
     test ! -s "$root/etc/rc.local" || mv "$root/etc/rc.local" "$root/etc/rc.local.otherbsd-orig"

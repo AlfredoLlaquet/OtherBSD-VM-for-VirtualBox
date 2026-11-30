@@ -56,7 +56,7 @@ def decompress(program, source, dest):
     source.unlink()
 
 
-def prepare_seed(work, edition):
+def prepare_seed(work, edition, task="install"):
     seed = work / "recipe"
     shutil.copytree(ROOT / "guest", seed)
     (seed / "meta-data").write_text(f"instance-id: otherbsd-{edition}\nlocal-hostname: diskbuilder\n")
@@ -64,7 +64,7 @@ def prepare_seed(work, edition):
     for path in sorted(seed.glob("*.sh")):
         bootstrap.extend([f"cat > /tmp/otherbsd-recipe/{path.name} <<'OTHERBSD_FILE'",
                           path.read_text().rstrip(), "OTHERBSD_FILE"])
-    bootstrap.extend([f"edition={edition} /bin/sh -x /tmp/otherbsd-recipe/install.sh",
+    bootstrap.extend([f"edition={edition} /bin/sh -x /tmp/otherbsd-recipe/{task}.sh",
                       "s=$?", "echo OTHERBSD_STAGE=$s", "sync", "/sbin/shutdown -p now"])
     (seed / "user-data").write_text("\n".join(bootstrap) + "\n")
     if edition == "dragonfly":
@@ -161,15 +161,17 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("edition", choices=MEDIA)
     cli.add_argument("work", type=Path, help="a new build directory with at least 40 GiB free")
+    cli.add_argument("--repair", type=Path, help="a digest-checked existing RedBSD or MidnightBSD VDI")
     args = cli.parse_args()
     work = args.work.resolve()
     work.mkdir(parents=True, exist_ok=False)
     edition = args.edition
     media = work / "source.iso"
     source = work / "source.bz2" if edition == "dragonfly" else media
-    download(MEDIA[edition], source)
-    if source != media:
-        decompress("bzip2", source, media)
+    if not args.repair:
+        download(MEDIA[edition], source)
+        if source != media:
+            decompress("bzip2", source, media)
     disk = work / "target.qcow2"
     if edition == "dragonfly":
         from dragonfly_vbox import install
@@ -190,19 +192,27 @@ def main():
         run("qemu-img", "compare", "-f", "vdi", "-F", "qcow2", native_disk, disk)
         native_disk.unlink()
     else:
-        run("qemu-img", "create", "-q", "-f", "qcow2", disk, "40G")
+        if args.repair:
+            if edition not in ("redbsd", "midnightbsd"):
+                cli.error("A display repair applies to installed RedBSD and MidnightBSD disks")
+            run("qemu-img", "convert", "-f", "vdi", "-O", "qcow2", args.repair, disk)
+            run("qemu-img", "compare", "-f", "vdi", "-F", "qcow2", args.repair, disk)
+        else:
+            run("qemu-img", "create", "-q", "-f", "qcow2", disk, "40G")
         compressed = work / "helper.xz"
         helper = work / "helper.qcow2"
         download(HELPER, compressed)
         decompress("xz", compressed, helper)
-        boot(work, "install", disk, helper=helper, media=media, seed=prepare_seed(work, edition))
+        task = "repair" if args.repair else "install"
+        boot(work, task, disk, helper=helper, media=None if args.repair else media,
+             seed=prepare_seed(work, edition, task))
         helper.unlink()
-        if edition == "midnightbsd":
+        if edition == "midnightbsd" and not args.repair:
             from midnight_packages import prepare
             boot(work, "packages", disk, firmware="efi", media=prepare(work))
-        elif edition == "redbsd":
+        elif edition == "redbsd" and not args.repair:
             boot(work, "packages", disk)
-    media.unlink()
+    media.unlink(missing_ok=True)
     run("qemu-img", "check", "-q", disk)
     result = work / (edition + "-amd64.vdi")
     run("qemu-img", "convert", "-O", "vdi", disk, result)

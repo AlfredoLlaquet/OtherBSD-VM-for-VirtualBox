@@ -27,6 +27,7 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `scripts/midnight_packages.py` | Read the official mport index, fetch the desktop dependency set by SHA-256, and assemble a package DVD for the native installer. |
 | `scripts/dragonfly_vbox.py` | Boot a temporary DragonFly helper from IDE, mount the pristine distribution DVD, and install a separate SATA target. Record the guest screen and serial output. |
 | `guest/dragonfly.sh` | Install DragonFly from the pristine DVD and add Xfce with native DPorts on a blank disk. |
+| `guest/display.sh`, `guest/repair.sh` | Bind the EFI framebuffer to VirtualBox’s PCI graphics slot and apply this setting to a newly converted, identity-checked archived disk. |
 | `guest/redbrand.sh` | Install RedBSD’s upstream loader graphics and desktop wallpaper. |
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
 | `scripts/verify.py` | Boot an extracted disk under VirtualBox, exercise its graphical session, and capture evidence. |
@@ -51,3 +52,4 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **Match the user’s VirtualBox console.** The RedBSD diagnostic boot selected the serial port as its primary console. Use the ordinary VirtualBox hardware profile with no serial port for the desktop check. Read diagnostic commands on the VM’s own screen and handle a graphical sign-in with the documented local account if it appears.
 - **MidnightBSD trust store.** The native package manager stopped on the CA bundle’s symbolic-link sample file. Initialize the standard link and its real certificate bundle from the hash-verified upstream ca_root_nss package before mport processes the desktop dependencies.
 - **Reproduction and source attribution.** Documented the build, test, and publication-retry inputs. An automated draft uses the disk build’s own commit as its target, and publication supplies links to both the source build and the actual VirtualBox test.
+- **Exact Xorg binding and disk repair.** The RedBSD display-manager log identified the correct Xfce session, and Xorg requested an explicit framebuffer bus ID. The common EFI graphics file now identifies PCI 0:2:0 and the matching Screen section. A repair run checks an existing archive, copies its VDI, applies this change, and repeats export, archive, and graphical verification.

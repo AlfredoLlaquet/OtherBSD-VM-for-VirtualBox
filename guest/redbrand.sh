@@ -5,9 +5,6 @@ disc=$2
 cp -p "$disc"/boot/images/*redbsd* "$root/boot/images/"
 cp "$disc/boot/images/freebsd-brand-rev.png" "$disc/boot/images/freebsd-logo-rev.png" "$root/boot/images/"
 cp "$disc/boot/loader.conf.d/redbsd-splash.conf" "$root/boot/loader.conf.d/"
-# The upstream fragment names gfx-redbsd. Register its PNG with the installed Lua loader.
-sed 's|/boot/images/freebsd-logo-rev.png|/boot/images/redbsd-logo-rev.png|' \
-    "$root/boot/lua/gfx-orb.lua" > "$root/boot/lua/gfx-redbsd.lua"
 mkdir -p "$root/usr/local/share/backgrounds/redbsd"
 theme=/tmp/otherbsd-red-theme.tar.gz
 fetch -qo "$theme" https://www.redbsd.org/Download/Download/4
