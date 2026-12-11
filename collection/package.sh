@@ -59,13 +59,20 @@ extras=(START-HERE.txt SHA256SUMS IMAGE-INFO.txt LICENSE THIRD-PARTY-NOTICES.txt
 # per-file size available on GitHub. Info-ZIP automatically uses ZIP64.
 zip -q -5 -j complete.zip "$disk" "${extras[@]}"
 if (( $(stat -c %s complete.zip) >= 2147483648 )); then
-    zip -q -s 2047m complete.zip --out "$output/$name.zip"
+    # When a compressed entry exceeds 4 GiB, converting a complete ZIP to
+    # split volumes with Info-ZIP can leave inconsistent ZIP64 headers.
     rm complete.zip
+    java -cp /usr/share/java/commons-compress.jar "$root/collection/MakeSplitZip.java" \
+        "$output/$name.zip" 2146435072 5 "$disk" "${extras[@]}"
 else
     mv complete.zip "$output/$name.zip"
 fi
 archive="$output/$name.zip"
-7z t -bd "$archive"
+7z t -bd "$archive" | tee "$work/integrity-check.txt"
+if grep -Eiq '^(warnings:|headers error|archives with warnings:)' "$work/integrity-check.txt"; then
+    echo "The archive reader reported a warning. The ZIP cannot be published." >&2
+    exit 1
+fi
 for file in "${extras[@]}"; do
     7z x -so "$archive" "$file" | cmp "$file" -
 done

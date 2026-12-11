@@ -27,19 +27,9 @@ def shutdown_buttons(words):
 
 
 def workspace_shutdown(edition, machine, evidence, screenshot, state):
-    from vboxapi import VirtualBoxManager
+    from workspace import pointer
 
-    manager = VirtualBoxManager()
-    session = manager.openMachineSession(manager.getVirtualBox().findMachine(machine))
-
-    def click(x, y):
-        # The SDK uses guest pixel coordinates starting at 1 for an absolute pointing device.
-        mouse = session.console.mouse
-        for button in (0, 1, 0):
-            mouse.putMouseEventAbsolute(x + 1, y + 1, 0, 0, button)
-            time.sleep(0.15)
-
-    try:
+    with pointer(machine) as (click, _):
         # NextBSD leaves its Workspace menu open. Gershwin puts its commands under ⌘.
         if edition == "gershwin":
             click(25, 10)
@@ -68,7 +58,14 @@ def workspace_shutdown(edition, machine, evidence, screenshot, state):
                 raise
             words = words_on_screen(dialog)
             # Ignore background menu entries. The confirmation is a separate window.
-            choices = [(x, y) for x, y in shutdown_buttons(words) if x > 170]
+            cancel = next(((x, y) for word, x, y in words if word == "cancel" and x > 170), None)
+            if edition == "nextbsd" and cancel and any(word == "unsaved" for word, _, _ in words):
+                # The blue Shut Down button is marked with a Return arrow.
+                # Its white-on-blue label often disappears during text recognition.
+                subprocess.run(["VBoxManage", "controlvm", machine, "keyboardputscancode", "1c", "9c"], check=True)
+                return
+            choices = [(x, y) for x, y in shutdown_buttons(words)
+                       if cancel and abs(y-cancel[1]) < 22 and x > 170]
             if not choices and any(w in ("shutdown", "shut", "sure") for w, _, _ in words):
                 choices = [(x, y) for w, x, y in words if w in ("ok", "yes") and x > 170]
             if choices:
@@ -77,15 +74,19 @@ def workspace_shutdown(edition, machine, evidence, screenshot, state):
                 return
             print(f"Waiting for the {edition} shutdown dialog ({attempt + 1}).", flush=True)
             time.sleep(2)
-    finally:
-        manager.closeMachineSession(session)
+        raise RuntimeError(f"No shutdown button in the {edition} confirmation dialog.")
 
 
-def guest_shutdown(edition, name, evidence, control, keyboard, write, state, number):
+def guest_shutdown(edition, name, evidence, control, keyboard, write, state, number, disk):
     def screenshot(path):
         control("screenshotpng", path)
 
+    root_offset = None
     if edition in ("nextbsd", "gershwin"):
+        from ufs_shutdown import filesystem_offset, clean_flag
+        root_offset = filesystem_offset(disk)
+        active = clean_flag(disk, root_offset)
+        print(f"Before shutdown, the mounted UFS root has fs_clean={active}.", flush=True)
         workspace_shutdown(edition, name, evidence, screenshot, state)
         method = "the desktop's Shut Down command"
     else:
@@ -107,6 +108,7 @@ def guest_shutdown(edition, name, evidence, control, keyboard, write, state, num
 
     deadline = time.monotonic() + 150
     synced, halted = False, False
+    clean_since = None
     while time.monotonic() < deadline:
         status = state(name)
         if status == "poweroff":
@@ -123,6 +125,21 @@ def guest_shutdown(edition, name, evidence, control, keyboard, write, state, num
         words = " ".join(w for w, _, _ in words_on_screen(shot))
         synced = synced or bool(re.search(r"buffers? sync(?:ed|hed)|disks? sync(?:ed|hed)", words))
         halted = halted or bool(re.search(r"system (?:has )?halted|press any key to reboot|system is halted", words))
+        # Some NextBSD kernels leave only launchd's last console line visible.
+        # Before permitting host power-off, require the guest's "userspace
+        # shutdown finished" and kernel halt request on screen, then separately
+        # prove that its live root changed from mounted/dirty to clean on disk.
+        finished = "userspace shutdown finished" in words and ("rbhalt" in words or "rbhalti" in words)
+        if root_offset is not None and active == 0 and finished and clean_flag(disk, root_offset) == 1:
+            if clean_since is None:
+                clean_since = time.monotonic()
+            elif time.monotonic() - clean_since >= 20:
+                control("poweroff")
+                return (f"After boot {number}, {method} finished shutting down userspace and requested "
+                        "a kernel halt. The UFS root changed from mounted (fs_clean=0) to clean "
+                        "(fs_clean=1) and remained clean for 20 seconds. VirtualBox then switched off the machine.")
+        else:
+            clean_since = None
         if synced and halted:
             control("poweroff")
             return (f"After boot {number}, the guest reported that its disks were synced and the system "

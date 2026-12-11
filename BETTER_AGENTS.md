@@ -57,6 +57,13 @@ The coordinator must first collect every participant’s current changes, commit
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
 | `scripts/verify.py` | Start the disposable disk twice with the published settings, check the desktop, and record screenshots, software information and how each session ended. |
 | `scripts/archive.sh` | Pass the new, untested disk and checksums from the build job to the test job in a temporary 7-Zip archive. |
+| `.gitignore` | Keep Python caches out of the repository. |
+| `collection/original-disks.json` | List the independently checked original VDI filenames and SHA-256 values used to identify release disks. |
+| `collection/update_readme.py` | Update the download table and screenshots from releases whose public download audit passed. |
+| `docs/virtualbox/choose-existing-disk.png`, `docs/virtualbox/disk-on-sata-port-0.png` | Show the actual disk selector and the SATA settings in VirtualBox Manager. |
+| `docs/verification.md` | Record independent checks on the instructions, release identity and download links. |
+| `scripts/workspace.py` | Exercise Terminal through the native NextBSD and Gershwin desktop controls, and check a file across two starts. |
+| `scripts/ufs_shutdown.py` | Read the UFS2 primary superblock through a read-only VDI handle to distinguish a clean unmount from an unfinished shutdown. |
 
 ## Change history
 
@@ -115,9 +122,15 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 - `collection/original-disks.json` — Preserve the original VDI filenames and checksums from the source releases.
 - `collection/update_readme.py` — Read public release and test results, then update verified download links and sizes.
 
+- **December 11, 2026. Shutdown fixes and remaining Workspace checks.** [The MidnightBSD and RedBSD tests](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48841354352) each reached Xfce and powered the guest off on both starts after `sysctl hw.efi.poweroff=0` and `shutdown -p now`. The reader’s instructions now include those exact commands. [The previous Workspace run](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840218222) reached the actual Shutdown dialog on both systems. On NextBSD Desktop, the tester mistook the heading for the button. On Gershwin, launchd reported “Userspace shutdown finished” and requested a kernel halt, but VirtualBox stayed on. The unverified follow-up confirms NextBSD’s dialog with Return, exercises both published routes to Terminal, and reads the UFS clean-unmount flag before and after each shutdown. The tester may switch off a halted machine only after independent evidence of a clean shutdown. Neither a timer nor the end of userspace alone proves the disk is safe.
+
+`collection/MakeSplitZip.java` writes split ZIP64 volumes with the correct offsets even when a compressed disk entry exceeds 4 GiB.
+
+`collection/reserve-tag.sh` reserves each prerelease tag on development before obtaining the disk for packaging. If the branch has advanced, only documentation changes are allowed between the run and its tag.
+
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All five desktops passed the two-boot check. DragonFly also powered off cleanly and reported 420 installed packages. On MidnightBSD and RedBSD, shutdown synced the filesystems and stopped after detaching USB. The current test tries the alternate firmware power-off setting on a disposable disk. The NextBSD and Gershwin shutdown tests still need confirmation from inside Workspace. The previous NextBSD test reached its confirmation dialog. Gershwin invoked the operating system’s halt command, but the firmware left the virtual machine on. No disk has been modified.
+Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All five desktops passed the two-boot check. DragonFly passed shutdown and its public download audit. MidnightBSD and RedBSD passed their shutdown retry using hw.efi.poweroff=0 on the running copy. Their ZIPs can now be packaged from run 48841354352. NextBSD reached the shutdown dialog. Gershwin requested a halt, but VirtualBox stayed on. The next test checks the actual Terminal menu path, confirmation and the filesystem’s clean-unmount flag before accepting a halted guest. The NextBSD confirmation button accepts Return. Disks with unconfirmed shutdown must stay out of the verified ZIP index. Only NextBSD Desktop and Gershwin need another guest test. Keep all existing verified disks.
 
 | Task | Run |
 | --- | --- |

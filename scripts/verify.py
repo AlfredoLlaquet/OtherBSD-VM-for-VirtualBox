@@ -273,18 +273,30 @@ def main():
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd",
              "--medium", master)
         shutdowns = []
+        terminal_errors = []
         for number in (1, 2):
             vbox("startvm", NAME, "--type", "headless")
             check(edition, evidence, number)
+            if edition in ("nextbsd", "gershwin"):
+                from workspace import open_terminal
+                try:
+                    open_terminal(edition, NAME, evidence, control, keys, write, number)
+                except RuntimeError as error:
+                    print("Workspace Terminal check:", error, flush=True)
+                    terminal_errors.append(str(error))
+                    keys("01", "81")  # Escape dismisses a lingering modal panel.
             from power import guest_shutdown
-            shutdowns.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number))
+            shutdowns.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number, master))
+            print(shutdowns[-1], flush=True)
+        if terminal_errors:
+            raise RuntimeError("The desktop walkthrough did not finish: " + "; ".join(terminal_errors))
         boot_mode = "UEFI" if firmware == "efi64" else "BIOS"
         installation_record(edition, evidence)
         proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MB of memory, {processors} processor, {boot_mode}\n"
         proof += "VirtualBox started the same disposable copy twice with no installer attached.\n"
         proof += f"The machine used {controller}, {video} MB of video memory, USB Tablet and SATA port 0.\n"
         proof += "3D acceleration was off. The Intel 82540EM network adapter used NAT.\n"
-        proof += ("Both boots opened the graphical Workspace.\n" if edition in ("nextbsd", "gershwin")
+        proof += ("Both boots opened the graphical Workspace and its Terminal. A saved file survived the restart.\n" if edition in ("nextbsd", "gershwin")
                   else "Xfce ran a terminal on both boots. A file in the desktop account survived the restart.\n")
         proof += "\n".join(shutdowns) + "\n"
         proof += f"Original VDI size: {file_bytes} bytes. Virtual capacity: 40 GiB.\n"

@@ -15,7 +15,7 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 | MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | — | ZIP in preparation |
 | NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | — | ZIP in preparation |
 | NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | — | ZIP in preparation |
-| DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | — | ZIP in preparation |
+| DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | 1.74 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-dragonfly-48839633053-1/dragonfly-amd64.zip) |
 | RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | — | ZIP in preparation |
 
 > This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
@@ -99,7 +99,7 @@ In the terminal, press **Enter** after each command or password. When you type a
 
 Double-click **Home** to open your files in Thunar. Click **Applications** in the upper left corner to find programs and settings. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. MidnightBSD uses its own package manager, `mport`, to install software.
 
-[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-midnightbsd-46502614088)
+[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-midnightbsd-46502614088)
 
 ![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png)
 
@@ -107,7 +107,7 @@ Double-click **Home** to open your files in Thunar. Click **Applications** in th
 
 Open **File → New Window** in the **Workspace** menu in the upper left corner. Choose **Go → Go to Folder**, enter `/System/Applications` and press **Enter**. Double-click **Terminal** to open a shell or **TextEdit** to write a document. The Dock runs down the right edge of the screen.
 
-[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220)
+[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220)
 
 ![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png)
 
@@ -115,7 +115,7 @@ Open **File → New Window** in the **Workspace** menu in the upper left corner.
 
 Double-click **System Disk** to browse the disk in Workspace. Click the black **Terminal** icon in the Dock at the bottom of the screen. The menus at the top now belong to Terminal. Click the desktop to bring back the Workspace menus.
 
-[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220)
+[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220)
 
 ![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
 
@@ -123,15 +123,15 @@ Double-click **System Disk** to browse the disk in Workspace. Click the black **
 
 Double-click **Home** for your own files or **File System** to see how DragonFly organizes the entire disk. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. DragonFly uses `pkg` to install software from its DPorts collection.
 
-[DragonFly BSD](https://www.dragonflybsd.org/) `6.4.2`. The extracted disk initially occupies **3.40 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-dragonfly-46503348479)
+[DragonFly BSD](https://www.dragonflybsd.org/) `6.4.2`. The extracted disk initially occupies **3.40 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-dragonfly-48839633053-1)
 
-![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png)
+![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-dragonfly-48839633053-1/desktop.png)
 
 ### RedBSD with Xfce
 
 Open **Applications** in the upper left corner to find your programs. Double-click **Home** to open Thunar. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. The red and black background comes from RedBSD. The package manager is FreeBSD’s `pkg`.
 
-[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038)
+[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038)
 
 ![RedBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png)
 
@@ -141,11 +141,20 @@ Save your work. Use the shutdown command inside the virtual machine.
 
 | Edition | How to shut down |
 | --- | --- |
-| MidnightBSD, DragonFly BSD and RedBSD | Open **Applications → Log Out** and select **Shut Down**. |
+| MidnightBSD and RedBSD | Use the terminal instructions below. They let VirtualBox finish turning off the machine. |
+| DragonFly BSD | Open **Applications → Log Out** and select **Shut Down**. |
 | NextBSD Desktop | Click **Shut Down** in the **Workspace** menu. |
 | NextBSD with Gershwin | Open the **⌘** menu in the upper left corner and choose **Shut Down**. |
 
-Confirm the shutdown if prompted. Wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
+On **MidnightBSD** and **RedBSD**, press **Alt+F2**, type `xterm` and press **Enter**. In the terminal, type `su -`, press **Enter**, then enter the administrator password you set. If you have not changed that password, use `CheckOut_TheCrumbs.org`. Nothing appears while you type the password. Press **Enter**. Type the following line and press **Enter**.
+
+```sh
+/sbin/sysctl hw.efi.poweroff=0 && /sbin/shutdown -p now
+```
+
+The first command selects a power-off method that works in VirtualBox. The setting lasts until you turn off the guest, so use the same line next time. The second command shuts down the operating system.
+
+For every edition, confirm the shutdown if prompted. Wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
 
 ## Troubleshooting
 
@@ -226,7 +235,7 @@ The [test script](collection/verify.sh) copies the extracted disk to a temporary
 - **On the three Xfce desktops**, VirtualBox sends **Alt+F2**, starts `xterm` and types a command. The command checks for a graphical display and a running Xfce panel. On the first boot it creates a file in the home directory and asks the system to write pending changes to disk. On the second boot it looks for that file. Only a successful command turns the terminal purple on the first boot or green on the second. The color gives the verifier a reliable answer even when its text reader misinterprets a bitmap font.
 - **On the two NextBSD desktops**, the verifier reads the screen and looks for Workspace and a second recognizable menu or desktop item. A prompt asking for a password cannot pass that check. The test establishes that Workspace opened twice. It does not exercise a terminal or create a test file.
 
-After each check, the [shutdown test](scripts/power.py) asks the guest to turn itself off. On Xfce it opens a terminal, signs in as the administrator and runs `shutdown -p now`. On either NextBSD desktop it uses the USB Tablet to click **Shut Down** on the guest’s own menu. If the guest stays on, the tester reads the screen. A message that the kernel halted after syncing the disks permits VirtualBox to switch off the halted machine. A timeout alone cannot pass the test. The disk you download has never received the verifier’s keystrokes.
+After each check, the [shutdown test](scripts/power.py) asks the guest to turn itself off. On Xfce it opens a terminal, signs in as the administrator and runs `shutdown -p now`. MidnightBSD and RedBSD first set `hw.efi.poweroff=0`. In their earlier tests the kernel synced the disks and detached USB devices but kept VirtualBox running. Both virtual machines powered off on both boots when the test selected the alternate method. On either NextBSD desktop it uses the USB Tablet to click **Shut Down** on the guest’s own menu. If the guest stays on, the tester reads the screen. A message that the kernel halted after syncing the disks permits VirtualBox to switch off the halted machine. A timeout alone cannot pass the test. The disk you download has never received the verifier’s keystrokes.
 
 ### Finding the software on a powered-off disk
 

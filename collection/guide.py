@@ -80,6 +80,16 @@ Start your virtual machine
 
 Select the machine in VirtualBox Manager and click Start. Wait for the graphical desktop or sign-in screen. Click inside the window before typing.
 """)
+    shutdown = ("Save your work. Open a terminal, type su - and press Enter. Enter the administrator "
+                "password you set. If you have not changed it, enter CheckOut_TheCrumbs.org. "
+                "Run the following command and wait until VirtualBox Manager shows Powered Off.\n"
+                "/sbin/sysctl hw.efi.poweroff=0 && /sbin/shutdown -p now\n"
+                "The first command selects a power-off method that works in VirtualBox. The setting "
+                "lasts for the current session. Use the same command next time."
+                if edition in ("redbsd", "midnightbsd") else
+                "Save your work. Use the desktop's power menu, or open a terminal, type su - and enter "
+                "your new administrator password. Type shutdown -p now and press Enter. Wait until "
+                "VirtualBox Manager shows Powered Off.")
     if edition in WORKSPACE:
         write(f"""
 Sign in and change your password
@@ -117,7 +127,7 @@ In the terminal, press Enter after each command or password. You will not see th
 
 Shut down your virtual machine
 
-Save your work. Use the desktop's power menu, or open a terminal, type su - and enter your new administrator password. Type shutdown -p now and press Enter. Wait until VirtualBox Manager shows Powered Off.
+{shutdown}
 """)
     if edition == "gnome":
         setting = ("turn off Automatic Screen Blank under Power Saving" if os_name == "OpenBSD"
