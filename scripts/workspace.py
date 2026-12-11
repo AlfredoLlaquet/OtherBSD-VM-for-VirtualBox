@@ -1,15 +1,22 @@
 """Use the same visible controls as a reader, with the VirtualBox USB Tablet."""
 from contextlib import contextmanager
+from functools import cache
 import time
 
 from power import words_on_screen
 
 
+@cache
+def virtualbox_manager():
+    # VirtualBoxManager.__del__ shuts down the process-wide XPCOM bindings.
+    # Retain this manager for both boots, opening and closing one console session at a time.
+    from vboxapi import VirtualBoxManager
+    return VirtualBoxManager()
+
+
 @contextmanager
 def pointer(machine):
-    from vboxapi import VirtualBoxManager
-
-    manager = VirtualBoxManager()
+    manager = virtualbox_manager()
     session = manager.openMachineSession(manager.getVirtualBox().findMachine(machine))
 
     def event(x, y, buttons=0, wheel=0):
@@ -29,6 +36,25 @@ def pointer(machine):
         manager.closeMachineSession(session)
 
 
+def label(words, names, bounds):
+    left, top, right, bottom = bounds
+    return next(((x, y) for w, x, y in words if w in names and left <= x <= right and top <= y <= bottom), None)
+
+
+def system_sidebar(words):
+    domains = label(words, {"domains"}, (240, 150, 425, 600))
+    if domains:
+        return label(words, {"system"}, (domains[0] - 25, domains[1] + 30, 430, domains[1] + 110))
+
+
+def terminal_window(words):
+    # File Viewer lists Terminal.app in the file pane and the Dock can show
+    # a Terminal tooltip at the bottom. Neither is an active Terminal window.
+    return (label(words, {"terminal"}, (0, 0, 200, 30))
+            or label(words, {"terminal", "shell", "bash", "zsh"}, (180, 0, 970, 100))
+            or label(words, {"localhost", "ttyp", "ttys"}, (0, 30, 970, 600)))
+
+
 def open_terminal(edition, machine, directory, control, keyboard, write, number):
     def screen(name):
         shot = directory / (name + ".png")
@@ -37,71 +63,61 @@ def open_terminal(edition, machine, directory, control, keyboard, write, number)
         print(name, " ".join(w for w, _, _ in words), flush=True)
         return words
 
-    def find(words, text, where=lambda x, y: True):
-        for word, x, y in words:
-            if word == text and where(x, y):
-                return x, y
-        raise RuntimeError(f"The visible Workspace screen did not show {text!r}.")
+    def wait_for(name, identify, seconds=15):
+        expiry = time.monotonic() + seconds
+        while time.monotonic() < expiry:
+            words = screen(name)
+            item = identify(words)
+            if item:
+                return item
+            time.sleep(2)
+        raise RuntimeError("The expected control did not appear. See " + name + ".png.")
 
     with pointer(machine) as (click, move):
         if edition == "gershwin":
-            # The initial 1024 × 768 display has Terminal at the center of the Dock.
-            click(512, 737)
+            # The Dock's tooltip identifies this tile. The upstream default is two clicks.
+            click(512, 737, 2)
+            move(920, 680)
         else:
-            def submenu(parent, item):
-                menu = screen("workspace-menu-" + parent)
-                x, y = find(menu, parent, lambda x, y: x < 170 and y < 280)
-                move(x, y)
-                time.sleep(.8)
-                for attempt in range(3):
-                    menu = screen("workspace-submenu-" + parent)
-                    try:
-                        hit = find(menu, item, lambda x, y: x > 170)
-                    except RuntimeError:
-                        click(x, y)
-                        time.sleep(.7)
-                        continue
-                    click(*hit)
-                    time.sleep(1)
-                    return
-                raise RuntimeError(f"The {parent} menu did not show {item!r}.")
-            submenu("file", "new")
-            submenu("go", "folder")
-            dialog = screen("workspace-folder-dialog")
-            find(dialog, "folder", lambda x, y: x > 170)
-            # Replace the prefilled path. Backspace repeatedly also works if a toolkit
-            # selects the whole field on entry or uses a different Select All shortcut.
-            keyboard("e0", "4f", "e0", "cf")
-            for _ in range(3):
-                keyboard(*(["0e", "8e"] * 16))
-            write("/System/Applications")
+            file_item = wait_for("workspace-menu-file", lambda w: label(w, {"file"}, (0, 55, 80, 90)))
+            click(*file_item)
+            new_window = wait_for("workspace-new-window", lambda w: label(w, {"new"}, (231, 20, 350, 50)))
+            click(*new_window)
+            # Selecting New Window can leave the File submenu open. System is below
+            # that menu in the File Viewer sidebar. Read its location under Domains.
+            system = wait_for("workspace-domains", system_sidebar)
+            click(*system)
             time.sleep(1)
-            apps = screen("workspace-applications")
-            for attempt in range(15):
-                hits = [(x, y) for w, x, y in apps if w.startswith("terminal") and x > 140 and y > 45]
-                if hits:
-                    x, y = hits[0]
-                    click(x, y, 2)
+            def applications_folder(words):
+                return label(words, {"applications", "pplications", "plications"}, (437, 120, 690, 480))
+            applications = wait_for("workspace-system-folder", applications_folder)
+            click(*applications, 2)
+            time.sleep(1)
+            # Scope the check to the file list. Its first rows contain the built-in
+            # Bluetooth and Displays apps, unlike an empty Applications folder at home.
+            wait_for("workspace-applications", lambda w: label(w, {"bluetooth", "bluetoothapp", "displays",
+                     "displaysapp", "keyboard", "keyboardapp"}, (438, 125, 690, 625)))
+            for attempt in range(10):
+                items = screen("workspace-applications-list")
+                terminal = label(items, {"terminal", "terminalapp"}, (437, 125, 690, 625))
+                if terminal:
+                    click(*terminal, 2)
+                    move(920, 680)
                     break
-                candidates = [(x, y) for w, x, y in apps if x > 250 and y > 90 and len(w) > 4]
-                x, y = candidates[-1] if candidates else (610, 380)
-                move(x, y, wheel=3)
-                time.sleep(.4)
-                apps = screen("workspace-applications-" + str(attempt + 1))
+                move(640, 500, wheel=3)
+                time.sleep(.5)
             else:
-                raise RuntimeError("Terminal did not appear in the Applications folder.")
-        time.sleep(3)
-        screen("workspace-terminal-open")
-        # A split command makes the marker appear only in shell output, never in the typed input.
+                raise RuntimeError("Terminal did not appear in the system Applications list.")
+        wait_for("workspace-terminal-open", terminal_window, seconds=40)
+        # A split command makes the marker appear only in shell output, never in the input.
         condition = "touch ~/.otherbsd-test" if number == 1 else "test -f ~/.otherbsd-test"
         write("clear")
         write(condition + " && sync && printf 'WORK%s\\n' DESK")
-        time.sleep(1)
-        result = screen("terminal" if number == 1 else "terminal-2")
-        if not any(w == "workdesk" for w, _, _ in result):
-            raise RuntimeError("Could not verify the shell result on the Terminal screen.")
+        def shell_result(words):
+            return any(w == "workdesk" for w, _, _ in words)
+        wait_for("terminal" if number == 1 else "terminal-2", shell_result, seconds=12)
         write("exit")
         time.sleep(1)
-        # Activate Workspace again to make its menu available for shutdown.
-        click(900, 550)
+        # Reactivate Workspace outside the File Viewer window and both Docks.
+        click(900, 700)
         time.sleep(1)

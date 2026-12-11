@@ -12,11 +12,11 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 
 | Edition | Desktop | RAM (MB) | Processors | Download size | Download |
 | --- | --- | ---: | ---: | ---: | --- |
-| MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | — | ZIP in preparation |
+| MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | 1.87 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-midnightbsd-48843982946-1/midnightbsd-amd64.zip) |
 | NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | — | ZIP in preparation |
 | NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | — | ZIP in preparation |
 | DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | 1.74 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-dragonfly-48839633053-1/dragonfly-amd64.zip) |
-| RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | — | ZIP in preparation |
+| RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | 2.11 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-redbsd-48843982946-1/redbsd-amd64.zip) |
 
 > This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
 
@@ -79,8 +79,8 @@ The initial passwords are public. To change them on your copy, first open a term
 | Edition | How to open a terminal |
 | --- | --- |
 | MidnightBSD, DragonFly BSD or RedBSD | Press **Alt+F2**, type `xterm` and press **Enter**. |
-| NextBSD Desktop | From the **Workspace** menu, choose **File → New Window**. Choose **Go → Go to Folder**, enter `/System/Applications` and press **Enter**. Double-click **Terminal**. |
-| NextBSD with Gershwin | Click the **Terminal** icon in the Dock. |
+| NextBSD Desktop | In the **Workspace** menu, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Scroll down to **Terminal** and double-click it. |
+| NextBSD with Gershwin | Double-click the black **Terminal** icon in the middle of the Dock at the bottom of the screen. |
 
 In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
 
@@ -99,13 +99,13 @@ In the terminal, press **Enter** after each command or password. When you type a
 
 Double-click **Home** to open your files in Thunar. Click **Applications** in the upper left corner to find programs and settings. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. MidnightBSD uses its own package manager, `mport`, to install software.
 
-[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-midnightbsd-46502614088)
+[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-midnightbsd-48843982946-1)
 
-![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png)
+![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-midnightbsd-48843982946-1/desktop.png)
 
 ### NextBSD Desktop
 
-Open **File → New Window** in the **Workspace** menu in the upper left corner. Choose **Go → Go to Folder**, enter `/System/Applications` and press **Enter**. Double-click **Terminal** to open a shell or **TextEdit** to write a document. The Dock runs down the right edge of the screen.
+In the **Workspace** menu at the upper left, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Scroll down to **Terminal** or **TextEdit**. Double-click **Terminal** to enter commands or **TextEdit** to write a document. The Dock runs down the right edge of the screen.
 
 [NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220)
 
@@ -113,7 +113,7 @@ Open **File → New Window** in the **Workspace** menu in the upper left corner.
 
 ### NextBSD with Gershwin
 
-Double-click **System Disk** to browse the disk in Workspace. Click the black **Terminal** icon in the Dock at the bottom of the screen. The menus at the top now belong to Terminal. Click the desktop to bring back the Workspace menus.
+Double-click **System Disk** to browse the disk in Workspace. Double-click the black **Terminal** icon in the middle of the Dock at the bottom of the screen. The menus at the top now belong to Terminal. Click the desktop to bring back the Workspace menus.
 
 [Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220)
 
@@ -131,9 +131,9 @@ Double-click **Home** for your own files or **File System** to see how DragonFly
 
 Open **Applications** in the upper left corner to find your programs. Double-click **Home** to open Thunar. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. The red and black background comes from RedBSD. The package manager is FreeBSD’s `pkg`.
 
-[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038)
+[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-redbsd-48843982946-1)
 
-![RedBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png)
+![RedBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-redbsd-48843982946-1/desktop.png)
 
 ## Shut down your virtual machine
 

@@ -7,9 +7,10 @@ import textwrap
 
 PROFILES = json.loads(Path(__file__).with_name("editions.json").read_text())
 TERMINALS = {'midnightbsd': 'To open a terminal, press Alt+F2, type xterm and press Enter.',
- 'nextbsd': 'In Workspace, choose File > New Window. Then choose Go > Go to Folder, enter '
-            '/System/Applications and press Enter. Double-click Terminal.',
- 'gershwin': 'Click the Terminal icon in the Dock.',
+ 'nextbsd': 'In the Workspace menu, choose File > New Window. In the File Viewer sidebar, '
+            'click System under Domains. In the list on the right, double-click Applications. '
+            'Scroll down to Terminal and double-click it.',
+ 'gershwin': 'Double-click the black Terminal icon in the middle of the Dock at the bottom of the screen.',
  'dragonfly': 'To open a terminal, press Alt+F2, type xterm and press Enter.',
  'redbsd': 'To open a terminal, press Alt+F2, type xterm and press Enter.'}
 AUTOMATIC = ['midnightbsd', 'dragonfly', 'redbsd']

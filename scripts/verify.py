@@ -286,7 +286,13 @@ def main():
                     terminal_errors.append(str(error))
                     keys("01", "81")  # Escape dismisses a lingering modal panel.
             from power import guest_shutdown
-            shutdowns.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number, master))
+            try:
+                shutdowns.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number, master))
+            except Exception as error:
+                if terminal_errors:
+                    raise RuntimeError("The Terminal check failed (" + terminal_errors[-1]
+                                       + "). The shutdown also failed (" + str(error) + ").") from error
+                raise
             print(shutdowns[-1], flush=True)
         if terminal_errors:
             raise RuntimeError("The desktop walkthrough did not finish: " + "; ".join(terminal_errors))

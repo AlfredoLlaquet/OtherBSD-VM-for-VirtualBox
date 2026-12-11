@@ -38,6 +38,9 @@ def workspace_shutdown(edition, machine, evidence, screenshot, state):
         screenshot(menu)
         buttons = shutdown_buttons(words_on_screen(menu))
         if not buttons:
+            if edition == "nextbsd":
+                click(900, 700)
+                time.sleep(.5)
             click(25, 10)
             time.sleep(1)
             screenshot(menu)
