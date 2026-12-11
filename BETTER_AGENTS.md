@@ -127,6 +127,8 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 DragonFly, MidnightBSD and RedBSD have verified public ZIPs. Both NextBSD editions opened Workspace on two cold starts. Run 48845955973 also proved that double-clicking Gershwin’s Dock icon opens Terminal and runs a real shell command. The automated NextBSD menu walk and both guest shutdowns were inconclusive. The two guides now explain how to save a running desktop in VirtualBox and resume with Start. Test that exact operation on each edition before packaging. The revised test records optional Terminal and shutdown results separately and retains the actual screenshots. If the guest does not shut down cleanly, the tester discards its disposable copy. The public VDI always comes from the untouched original. Only these two editions still need a ZIP. Keep all work on `development` and leave `main` unchanged.
 
+The next run uses saved revision `f5df3a266593`. Cold-start both Workspace desktops and verify that the signed-in desktop survives saving and resuming. Record Terminal and guest shutdown separately.
+
 | Task | Run |
 | --- | --- |
 | Original two-boot checks (all passed) | [48837051179](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48837051179) |
