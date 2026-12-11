@@ -1,119 +1,263 @@
 # Other BSD desktops for VirtualBox
 
-Download five installed amd64 virtual disks for VirtualBox. Every edition below opened its desktop on two disk-only boots in Oracle VirtualBox 7.2.22. Each download includes a screenshot, a boot record, and SHA-256 checksums.
-
 Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
-[OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox) · [FreeBSD 15 desktops](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox)
+Try MidnightBSD, NextBSD, DragonFly BSD or RedBSD. NextBSD comes in two editions, one with its own desktop and one with Gershwin. Download a virtual hard disk and start the installed system in a window on your computer. Each edition is a separate download.
 
-| Edition | Desktop | Source |
-| --- | --- | --- |
-| MidnightBSD 4.0.9 | Xfce | [MidnightBSD](https://www.midnightbsd.org/) |
-| NextBSD 27.0.0 build 208 | NextBSD Desktop Preview with Workspace and the Dock | [NextBSD](https://www.nextbsd.org/desktop.html) |
-| NextBSD with Gershwin | Gershwin Desktop RC, October 20, 2026 | [Gershwin](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) |
-| DragonFly BSD 6.4.2 | Xfce | [DragonFly BSD](https://www.dragonflybsd.org/) |
-| RedBSD Nightwatch | Xfce with the project's boot graphics and desktop background | [RedBSD](https://www.redbsd.org/) |
+**Also in this collection** · [FreeBSD desktops](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/tree/development) · [OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox/tree/development)
 
-## Download an installed disk
+## Choose your desktop
 
-| Edition | 7-Zip download | Archive size | Desktop | Verification |
-| --- | --- | ---: | --- | --- |
-| [MidnightBSD with Xfce](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-midnightbsd-46502614088) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/midnightbsd-amd64.7z.001) | 1.37 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/SHA256SUMS) |
-| [NextBSD Desktop](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/nextbsd-amd64.7z.001) | 0.77 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/SHA256SUMS) |
-| [NextBSD with Gershwin](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/gershwin-amd64.7z.001) | 1.83 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/SHA256SUMS) |
-| [DragonFly BSD with Xfce](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-dragonfly-46503348479) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/dragonfly-amd64.7z.001) | 1.49 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/SHA256SUMS) |
-| [RedBSD desktop edition](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038) | [Part 001](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/redbsd-amd64.7z.001) | 1.72 GB | [Screenshot](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png) | [Boot record](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/verification.txt) · [SHA-256](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/SHA256SUMS) |
+You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bit Intel or AMD computer. These disks cannot run in VirtualBox on an Apple silicon Mac or an Arm-based Windows PC. The instructions below use the English menus in VirtualBox 7.2.22. The RAM and processor settings are for one running machine.
 
-<details>
-<summary>View desktop screenshots</summary>
+| Edition | Desktop | RAM (MB) | Processors | Download size | Download |
+| --- | --- | ---: | ---: | ---: | --- |
+| MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | — | ZIP in preparation |
+| NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | — | ZIP in preparation |
+| NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | — | ZIP in preparation |
+| DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | — | ZIP in preparation |
+| RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | — | ZIP in preparation |
 
-**MidnightBSD with Xfce**
+> This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
 
-![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png)
+## Download and extract your virtual disk
 
-**NextBSD Desktop**
+1. Choose one edition in the table. Allow room on your computer for both the download and the extracted disk. You can find the extracted disk size under [Using your edition](#using-your-edition). Download **every file in that row** and save them in the same folder. A small archive consists of one `.zip` file. A larger archive also has numbered parts ending in `.z01`, `.z02` and so on.
+2. Open the file ending in **`.zip`**. For an archive with numbered parts, use an archive manager that supports split ZIP files, such as [7-Zip](https://www.7-zip.org/). Choose **Extract** and select a permanent folder for the six files inside.
+3. In the extracted folder, find the file ending in **`.vdi`**. That is your virtual hard disk. For example, the MidnightBSD Xfce disk is named `midnightbsd-amd64.vdi`. Leave the disk in that folder once you attach it to VirtualBox. The accompanying `START-HERE.txt` contains these instructions with the settings for your edition.
 
-![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png)
+On a **FreeBSD host**, you can extract any edition from a terminal. If you don’t have 7-Zip, install it as root with `pkg install 7-zip`. In a terminal in your download folder, run `7zz x midnightbsd-amd64.zip` for MidnightBSD Xfce. For a different edition, use the name of its file ending in `.zip`.
 
-**NextBSD with Gershwin**
+## Create your virtual machine
 
-![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
+1. Open **VirtualBox Manager**. Click **Home**, then **Preferences**. Select **Expert** and click **OK**. Expert mode lets you choose an existing disk when you create the machine.
+2. On the **Home** toolbar, click **New**. The window that opens has sections you can expand.
+3. Under **Virtual machine name and operating system**, enter a **VM Name**, such as **MidnightBSD Xfce**. Leave **ISO Image** empty. The disk you extracted already contains the operating system.
+4. Choose **BSD** for **OS**, **FreeBSD** for **OS Distribution** and **FreeBSD (64-bit)** for **OS Version**.
+5. Expand **Specify virtual hardware**. In **Base Memory**, enter the RAM value from your edition’s row above. In **Number of CPUs**, enter the processor count from the same row.
+6. For DragonFly BSD, leave **Use EFI** unchecked. For the other four editions, check **Use EFI**.
+7. Expand **Specify virtual hard disk**. Select **Use an Existing Virtual Hard Disk File**.
+8. Click the **folder button** beside the disk list. In the **Hard Disk Selector** window, click **Add**.
+9. Browse to the permanent folder you chose during extraction. Select the **`.vdi`** file and click **Open**.
+10. Back in the **Hard Disk Selector**, select that disk and click **Choose**.
+11. **Click Finish.** Your new machine appears in VirtualBox Manager. Leave the machine powered off while you set up its hardware.
 
-**DragonFly BSD with Xfce**
+## Configure your virtual machine
 
-![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png)
+1. Select the machine you just created. Click **Settings** and open **Storage**.
+2. Look at the **Devices** list. If the disk is under **Controller: IDE** and there is no SATA controller, click **Add controller**, the leftmost icon below the list. Choose **AHCI (SATA)**.
+3. Click the **`.vdi`** under **Controller: IDE** and drag it onto **Controller: AHCI**. Leave the empty optical drive on IDE. If the disk is already on the SATA controller, leave it there.
+4. Click the disk in its new location. On the right, **Hard Disk** should show **SATA Port 0**.
+5. Open **USB**. Check **Enable USB Controller** and select **USB 1.1 (OHCI) Controller**.
+6. Open **System → Motherboard**. Choose **USB Tablet** for **Pointing Device** and check **I/O APIC**. For DragonFly BSD, leave **UEFI** unchecked. For the other four editions, check **UEFI**.
+7. Open **Display → Screen**. Select **VBoxVGA** for either NextBSD edition or **VMSVGA** for the three Xfce editions. Set **Video Memory** to **128 MB**. VirtualBox may warn that it recommends a different controller for NextBSD. Keep **VBoxVGA** for these two disks. Leave **3D Acceleration** unchecked.
+8. Open **Network → Adapter 1**. Check **Enable Network Adapter**. Choose **NAT** in the **Attached to** list and **Intel PRO/1000 MT Desktop (82540EM)** for **Adapter Type**. Check **Virtual Cable Connected**.
+9. **Click OK** to save the settings and return to VirtualBox Manager.
 
-**RedBSD desktop edition**
+## Start your virtual machine
 
-![RedBSD desktop edition running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png)
+Select your machine in VirtualBox Manager and **click Start**. A new window shows the system starting up. Wait for the desktop or sign-in screen. Click inside the window before typing.
 
-</details>
+## Sign in and change your passwords
 
-## Open a disk in VirtualBox
+| Edition | What happens when you start the machine |
+| --- | --- |
+| MidnightBSD, DragonFly BSD and RedBSD | The system signs you in as `desktop` and opens Xfce. If it asks you to sign in, use `desktop` and the password `OpenSesame`. |
+| NextBSD Desktop | NextBSD signs you in automatically as `admin` and opens Workspace. The initial password is blank. |
+| NextBSD with Gershwin | Enter `admin` as the username, leave **Password** blank and press **Enter**. Gershwin then opens Workspace. |
 
-1. From the edition’s release, download each numbered `.7z.001`, `.7z.002`, and subsequent part that is listed. Keep them together. Open the first part in 7-Zip and extract the `.vdi` file into a permanent folder with enough free space. The VDI is a dynamically allocated disk with a 40 GiB capacity.
-2. In VirtualBox Manager, choose **New**. Enter a name, leave the ISO image field empty, and select **BSD** and **FreeBSD (64-bit)**. Use the settings in the table below for the edition you downloaded.
-3. At the virtual hard disk step, choose **Use an existing virtual hard disk file**. Open the disk selector, choose **Add**, select the extracted VDI, and finish creating the VM. In **Settings → Storage**, put the disk on port 0 of a **SATA (AHCI)** controller.
-4. In **Display**, set video memory to **128 MB** and leave **Enable 3D Acceleration** unchecked. Under **System**, select **USB Tablet** as the pointing device. Under **Network**, enable adapter 1, choose **NAT** and **Intel PRO/1000 MT Desktop (82540EM)**, and leave its cable connected.
-5. Start the VM. Keep the VDI in the same folder between sessions. Shut down from within the guest to save your work.
+The initial passwords are public. Change them on your own copy. On an Xfce desktop, press **Alt+F2**, type `xterm` and press **Enter**. In NextBSD Desktop, choose **File → New Window** in Workspace, then **Go → Go to Folder**, enter `/System/Applications` and double-click **Terminal**. In Gershwin, click the **Terminal** icon in the Dock.
 
-| Edition | Memory | CPUs | Enable EFI | Graphics controller |
-| --- | ---: | ---: | --- | --- |
-| MidnightBSD | 4 GB | 1 | Checked | VMSVGA |
-| NextBSD Desktop | 6 GB | 1 | Checked | VBoxVGA |
-| NextBSD with Gershwin | 6 GB | 1 | Checked | VBoxVGA |
-| DragonFly BSD | 4 GB | 1 | Unchecked | VMSVGA |
-| RedBSD desktop edition | 4 GB | 1 | Checked | VMSVGA |
+In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
 
-These are amd64 guests for an Intel or AMD host. Native NextBSD and Gershwin include a display driver for the VirtualBox VGA adapter. The two editions have distinct desktop environments and separate disk files.
+**NextBSD Desktop and Gershwin.** Type `passwd`. If asked for the current password, press **Enter**. Enter your new password twice.
 
-## Accounts
+**MidnightBSD, DragonFly BSD and RedBSD** have separate passwords for the desktop account and the administrator. Change both.
 
-| Desktop | Everyday account | Password | Administrator |
-| --- | --- | --- | --- |
-| The three Xfce editions | `desktop` (automatic sign-in) | `OpenSesame` | `root` / `CheckOut_TheCrumbs.org` |
-| NextBSD Desktop and Gershwin | `admin` | Leave blank | Upstream local administrator account |
-
-The accounts are local to your copy of the disk. On the Xfce editions, use `passwd` to change your own password and `su -` followed by `passwd` to change the root password.
+1. Type `passwd` to change your own password. If asked for the current password, enter `OpenSesame`. Enter your new password twice.
+2. Type `su -` to switch to the administrator account, `root`. Enter the initial administrator password, `CheckOut_TheCrumbs.org`.
+3. Type `passwd` again. Enter the new administrator password twice.
+4. Type `exit` to return to your everyday account.
 
 ## Using your edition
 
-| Edition | Getting around |
+### MidnightBSD with Xfce
+
+Double-click **Home** to open your files in Thunar. Click **Applications** in the upper left corner to find programs and settings. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. MidnightBSD uses its own package manager, `mport`, to install software.
+
+[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-midnightbsd-46502614088)
+
+![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-midnightbsd-46502614088/desktop.png)
+
+### NextBSD Desktop
+
+Open **File → New Window** in the **Workspace** menu in the upper left corner. Choose **Go → Go to Folder**, enter `/System/Applications` and press **Enter**. Double-click **Terminal** to open a shell or **TextEdit** to write a document. The Dock runs down the right edge of the screen.
+
+[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220)
+
+![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png)
+
+### NextBSD with Gershwin
+
+Double-click **System Disk** to browse the disk in Workspace. Click the black **Terminal** icon in the Dock at the bottom of the screen. The menus at the top now belong to Terminal. Click the desktop to bring back the Workspace menus.
+
+[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220)
+
+![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
+
+### DragonFly BSD with Xfce
+
+Double-click **Home** for your own files or **File System** to see how DragonFly organizes the entire disk. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. DragonFly uses `pkg` to install software from its DPorts collection.
+
+[DragonFly BSD](https://www.dragonflybsd.org/) `6.4.2`. The extracted disk initially occupies **3.40 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-dragonfly-46503348479)
+
+![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-dragonfly-46503348479/desktop.png)
+
+### RedBSD with Xfce
+
+Open **Applications** in the upper left corner to find your programs. Double-click **Home** to open Thunar. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. The red and black background comes from RedBSD. The package manager is FreeBSD’s `pkg`.
+
+[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer and can grow to **40 GiB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-redbsd-46492262038)
+
+![RedBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-redbsd-46492262038/desktop.png)
+
+## Shut down your virtual machine
+
+Save your work. Use the shutdown command inside the virtual machine.
+
+| Edition | How to shut down |
 | --- | --- |
-| NextBSD Desktop | Workspace owns the desktop. Its menu offers file operations, Preferences, and Log Out. Open the Applications folder for Terminal, TextEdit, and the system settings. |
-| NextBSD with Gershwin | At the graphical login, use `admin` and leave the password blank. The signed-in desktop has a Workspace menu bar, Dock, and application launchers. Terminal and TextEdit are in Applications. |
-| MidnightBSD | The Xfce menu opens applications and settings. Thunar is the file manager. Use MidnightBSD’s `mport` for additional software. |
-| DragonFly BSD | Xfce supplies the desktop and file manager. Use DragonFly’s DPorts packages through `pkg`. The installed disk has a HAMMER2 root and a separate boot filesystem. |
-| RedBSD desktop edition | Xfce opens on the RedBSD background. Use the Applications menu for the terminal, file manager, and Settings Manager. The standard FreeBSD package manager is `pkg`. |
+| MidnightBSD, DragonFly BSD and RedBSD | Open **Applications → Log Out** and select **Shut Down**. |
+| NextBSD Desktop | Click **Shut Down** in the **Workspace** menu. |
+| NextBSD with Gershwin | Open the **⌘** menu in the upper left corner and choose **Shut Down**. |
+
+Confirm the shutdown if prompted. Wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| VirtualBox cannot open the downloaded file | Extract the first numbered archive with all its parts in the same folder. Select the extracted file ending in `.vdi`. |
-| The VM reports that it has no bootable medium | Check the edition’s EFI setting, the SATA controller, and the hard disk on port 0. Remove any installer ISO. |
-| The screen stays black or the desktop fails to appear after login | Check the edition’s graphics controller, video memory, 3D setting, and RAM. On an Xfce guest, try VBoxVGA if VMSVGA fails on your host. |
-| The VM takes a long time to boot | Look at **Machine → Pause**. If it is checked, select it to resume. Repeat if the VM pauses again. |
-| The mouse pointer drifts or requires capture | Check that the pointing device is **USB Tablet** and the VM has a USB controller. |
+| VirtualBox cannot open the download. | Extract the `.zip` with all its numbered parts in the same folder. Select the extracted `.vdi` in VirtualBox. |
+| VirtualBox reports that it found no bootable medium. | Under **Settings → Storage**, check that the extracted disk is on SATA port 0. Under **System → Motherboard**, turn **UEFI** off for DragonFly BSD and on for the other four editions. |
+| Startup appears to have stopped. | In the virtual machine window, open **Machine**. If **Pause** has a check mark, click **Pause** to resume. |
+| The screen stays black. | With the machine off, open **Settings → Display → Screen**. Choose **VBoxVGA** for either NextBSD edition or **VMSVGA** for the three Xfce editions. Set video memory to **128 MB** and turn off **3D Acceleration**. |
+| The mouse pointer will not leave the window. | Press the Host key shown at the bottom of the window. Check that the machine uses **USB Tablet** and has a USB controller enabled. |
+| The network is unavailable. | Under **Settings → Network → Adapter 1**, check **NAT**, **Intel PRO/1000 MT Desktop (82540EM)** and **Virtual Cable Connected**. |
+| VirtualBox says a disk with the same identifier already exists. | If the disk is already registered, select it from the list of existing disks. To make an independent copy of a working machine, use **Clone** in VirtualBox Manager. |
+
+## About the Author
+
+Alfredo Llaquet-Alsina is a BSD enthusiast and a writer. His literary work is freely available at [www.TheCrumbs.org](https://www.thecrumbs.org/).
 
 ## Nerd Section
 
-The build pins each installer by SHA-256, produces a writable disk, and compares the exported VDI with the installed disk sector for sector. The download contains the original disk. VirtualBox testing runs on a separate extraction with no installer attached.
+### How the image is prepared and verified
 
-The NextBSD variants use their respective upstream root filesystems, Workspace implementations, and EFI loaders. MidnightBSD uses its own desktop package and login manager. DragonFly uses its own kernel, a HAMMER2 root, and an Xfce session. The desktop-focused RedBSD build uses the FreeBSD base and kernel identified in RedBSD’s installer manifest, RedBSD’s boot graphics and wallpaper, and Xfce. Its package selection includes the graphical login, Xorg, Xfce, and terminals for ordinary desktop use.
+Three of these five disks look remarkably alike when Xfce appears. By then, each system has already answered a series of questions in its own way. How does the firmware find the operating system? Which filesystem holds your home directory? Who starts the graphical session? What happens to a file you leave in `/tmp`?
 
-Each published edition includes `SHA256SUMS` for the archive parts, `VDI.sha256` for the extracted disk, a desktop screenshot, and a VirtualBox verification record. From the download directory, Linux can check the parts with `sha256sum -c SHA256SUMS`. On FreeBSD use `sha256sum -c SHA256SUMS` if GNU coreutils is installed, or run `sha256 -q filename` and compare the digest with the corresponding line. On macOS use `shasum -a 256 -c SHA256SUMS`. Put the extracted disk alongside `VDI.sha256` to check it the same way.
+| Edition | Firmware | Root filesystem | What starts the desktop |
+| --- | --- | --- | --- |
+| MidnightBSD | UEFI | UFS | mlogind signs in the desktop account and starts Xfce. |
+| NextBSD Desktop | UEFI | UFS | NextBSD’s launchd services bring up WindowServer and Workspace. |
+| NextBSD with Gershwin | UEFI | UFS | The Gershwin distribution supplies its own Workspace, Dock and menu bar. |
+| DragonFly BSD | BIOS | HAMMER2 | SLiM starts the Xfce session. |
+| RedBSD | UEFI | UFS | SDDM selects the installed Xfce session. |
 
-[Build and verification workflow](.github/workflows/desktops.yml) · [License and upstream notices](THIRD-PARTY-NOTICES.txt)
+#### From installation media to a writable disk
 
-### Rebuilding an edition
+The [builder](scripts/build.py) records the source URLs and expected SHA-256 checksums for all five installation images. If a mirror supplies different bytes under the familiar filename, the build stops unless another mirror has the expected image. Package repositories can change after the installation image was published. A new installation may therefore contain newer applications than the disk available here.
 
-The development workflow recognizes these edition names: `midnightbsd`, `nextbsd`, `gershwin`, `dragonfly`, and `redbsd`. A development commit with `[build midnightbsd]` in its message builds that edition. A comma-separated list builds several. The disk archive and installation logs, when available, appear on the corresponding Actions run.
+For four editions, a temporary FreeBSD 15.1 machine does the partitioning. The [installer](guest/install.sh) looks for a second disk with the serial number `OtherBSDTarget` and checks that the first partition does not already exist. The first disk belongs to the helper. Confusing the two would amount to asking the carpenter to saw the workbench in half.
 
-A later commit with `[test midnightbsd BUILD_RUN_ID]` exercises that stored archive using the current test code. For an installed Xfce archive, `[repair EDITION BUILD_RUN_ID]` applies the current guest display or input settings to a checked copy and tests the resulting disk as a new build. Replace `BUILD_RUN_ID` with the numeric Actions run ID. If only publication needs to be retried, `[publish midnightbsd BUILD_RUN_ID TEST_RUN_ID]` reuses the successful graphical check. The workflow verifies the test provenance and the asset digests before marking the release public.
+The installer creates a GUID partition table, reserves a small partition for boot code, formats a 128 MiB EFI system partition as FAT32 and gives the rest to the Unix File System (UFS). The firmware can find the loader at `EFI/BOOT/BOOTX64.EFI` on a machine that has never seen this disk before. The loader looks for the root filesystem by its label, `otherbsdroot`. The disk can move from the helper’s second SATA port to the new machine’s first port and keep the same name where the operating system needs it.
 
-When GitHub limits the workflow token’s ability to create a tag on development, a maintainer can save a draft prerelease with tag `development-EDITION-BUILD_RUN_ID`. Choose the build commit as its target. The workflow fills the draft with the tested files and checks GitHub’s recorded sizes and digests before publication.
+After installation, the builder compares the contents of the virtual disk before and after conversion to VirtualBox Disk Image (VDI) format. A comparison of the two files’ checksums would be useless at this point. Their headers and the way they store empty space differ. What matters is that the guest reads the same bytes from the same sectors.
 
-## License and credits
+### How MidnightBSD gets its own packages
 
-The project’s original scripts and documentation use the [Unlicense](LICENSE). Each installed system retains its upstream software licenses. Alfredo Llaquet-Alsina also writes the Crumbs, published at [TheCrumbs.org](https://www.thecrumbs.org/).
+MidnightBSD supplies its base system and kernel on the installation disc. Its package manager, `mport`, needs a catalog and a collection of packages to install Xfce. A slow connection in the middle of that transaction used to leave a machine waiting for a mirror with very little to say for itself.
+
+The [package preparation script](scripts/midnight_packages.py) retrieves the catalog and checks its SHA-256. The catalog is a SQLite database. A recursive query begins with `midnightbsd-desktop`, `mlogind` and `xterm`. Each package names the packages it needs, which in turn name others. The query follows those relationships until it has the complete set. The script compares each download with the checksum in the catalog and puts the files and index on a temporary DVD.
+
+MidnightBSD then boots in VirtualBox with **4096 MB** of memory and **1 processor**. Its own kernel and package manager perform the installation. An earlier attempt with two processors reached a kernel panic during startup. The [guest script](guest/xfce.sh) also handles a small dependency in the order of operations. It extracts the certificate bundle from the checked `ca_root_nss` package, lets `mport` install that package, verifies the result, and restores the normal symbolic link to the installed bundle.
+
+### Two ways to run NextBSD
+
+The two NextBSD discs each contain a compressed, ready-to-run filesystem called `rootfs.uzip`. The helper mounts that filesystem read-only, copies the directory tree with its permissions and links intact, and changes the boot configuration to use the writable UFS partition. It checks for `launchd` and the window service definitions in `/System/Library/LaunchDaemons`. The installation disc and helper disappear before the desktop test.
+
+[NextBSD Desktop](https://www.nextbsd.org/desktop.html) supplies WindowServer, Workspace and a vertical Dock. [Gershwin](https://github.com/gershwin-desktop/gershwin-desktop) supplies its own applications and a horizontal Dock. Its [global menu](https://github.com/gershwin-desktop/docs/blob/main/user/components/system/menu.md) follows the active application. Each disk starts with the software shipped on its own disc. Switching between these desktops means starting the other virtual machine.
+
+Both images include a display driver for the virtual graphics adapter that identifies itself as `80ee:beef` on the PCI bus. VirtualBox presents that adapter when you choose **VBoxVGA**. The three Xfce editions use **VMSVGA** with different drivers.
+
+### Why DragonFly needs a second start
+
+The [DragonFly installer](scripts/dragonfly_vbox.py) starts a temporary DragonFly 6.4.2 system from an IDE disk and attaches the original release DVD and a separate SATA disk. The [installation script](guest/dragonfly.sh) checks the serial number before it writes a partition table. Inside the new disk’s first slice it reserves 1 GiB for `/boot`, 2 GiB for swap and the remainder for the HAMMER2 root filesystem. The BIOS starts the loader on the boot filesystem. The kernel then mounts HAMMER2 and finds the rest of the system.
+
+A first version of the desktop could display Xfce perfectly well while ignoring the keyboard. The [Xorg configuration](guest/display.sh) now tells the X server which keyboard and pointer to use. The mouse daemon feeds events to `/dev/sysmouse`, where the X server can read them.
+
+The next version passed a terminal test and failed the second time we started the machine. An old socket in `/tmp` prevented the next X server from opening its own connection. DragonFly now mounts a fresh memory-backed filesystem at `/tmp` on each boot. The test deliberately stores a file in the desktop account’s home directory on HAMMER2. The socket should disappear. Your file should still be there.
+
+### What the RedBSD disk contains
+
+The [installer](guest/install.sh) retrieves the FreeBSD 15.1 base system and kernel and compares them with the entries in the RedBSD installation disc’s manifest. The [branding script](guest/redbrand.sh) copies the loader graphics from that disc and extracts the desktop image from RedBSD’s separately checked theme archive. FreeBSD’s package manager installs Xorg, Xfce, SDDM, the framebuffer driver and the terminals.
+
+The [wallpaper script](guest/red-background.sh) preserves the original Xfce artwork and selects RedBSD’s image for the first workspace. The display can have a different name under the EFI framebuffer and the VirtualBox graphics driver. The script accounts for both. The verifier measures the balance of red, green and blue in the center of the desktop on both boots. This caught an installation that ran Xfce successfully but still showed the familiar blue mouse.
+
+### What VirtualBox actually tests
+
+The [test script](collection/verify.sh) copies the extracted disk to a temporary directory. It records the copy’s SHA-256 before VirtualBox opens it. The [verifier](scripts/verify.py) creates a machine with one disk on SATA port 0, no installation media and the settings in [the edition list](collection/editions.json). It starts the same copy twice.
+
+- **On the three Xfce desktops**, VirtualBox sends **Alt+F2**, starts `xterm` and types a command. The command checks for a graphical display and a running Xfce panel. On the first boot it creates a file in the home directory and asks the system to write pending changes to disk. On the second boot it looks for that file. Only a successful command turns the terminal purple on the first boot or green on the second. The color gives the verifier a reliable answer even when its text reader misinterprets a bitmap font.
+- **On the two NextBSD desktops**, the verifier reads the screen and looks for Workspace and a second recognizable menu or desktop item. A prompt asking for a password cannot pass that check. The test establishes that Workspace opened twice. It does not exercise a terminal or create a test file.
+
+After each check, the [shutdown test](scripts/power.py) asks the guest to turn itself off. On Xfce it opens a terminal, signs in as the administrator and runs `shutdown -p now`. On either NextBSD desktop it uses the USB Tablet to click **Shut Down** on the guest’s own menu. If the guest stays on, the tester reads the screen. A message that the kernel halted after syncing the disks permits VirtualBox to switch off the halted machine. A timeout alone cannot pass the test. The disk you download has never received the verifier’s keystrokes.
+
+### Finding the software on a powered-off disk
+
+On Xfce, the test asks the system’s own package manager for the list of installed names and versions. The runner temporarily forwards a local port to the guest to receive the list, then removes the forwarding rule. The package manager never needs to refresh its catalog or download an update.
+
+The [offline inventory](collection/inventory.sh) can also read a UFS disk without starting the operating system. It makes a sparse, raw copy and asks [Sleuth Kit](https://www.sleuthkit.org/sleuthkit/) to locate the partition labeled `otherbsdroot`. The [reader](scripts/read_ufs_inventory.py) walks the allocated directory entries and reads the native package database by its inode, the filesystem’s identifier for that file. None of the guest’s programs run. Nothing mounts or writes to the original VDI.
+
+On NextBSD Desktop build 208, the database at `/private/var/db/pkg/local.sqlite` contains 23 packages. The filesystem also has 29 directories ending in `.app`, including `/System/Applications/Terminal.app`, `/System/Applications/TextEdit.app` and `/System/Library/CoreServices/Workspace.app`. A package can supply several applications. That is why the two counts differ. If an installed list cannot be read, the software record says so and identifies the installation source.
+
+### Checking the copy you downloaded
+
+Each ZIP contains the installed disk, its own `START-HERE.txt` guide, `IMAGE-INFO.txt`, the disk checksum in `SHA256SUMS`, `LICENSE` and `THIRD-PARTY-NOTICES.txt`. The release page also supplies the following files.
+
+| Release file | What you can learn from it |
+| --- | --- |
+| `SHA256SUMS-downloads.txt` | The SHA-256 checksum of the ZIP file and each numbered part, if any. |
+| `PACKAGES.txt` | The installed package names and versions, with the source of the inventory. On the NextBSD editions it also lists the native application bundles found on disk. Any incomplete inventory is identified as such. |
+| `verification.txt` | The machine settings, results of both boots and SHA-256 checksum of the disk before the test. |
+| `desktop.png` | The desktop as it appeared in VirtualBox. |
+| `terminal.png` | The result of the terminal check on the three Xfce editions. |
+| `before-login.png`, when present | The sign-in screen the verifier encountered. |
+
+Download `SHA256SUMS-downloads.txt` into the folder containing the ZIP file. Check every part listed there. After extraction, use `SHA256SUMS` to check the disk. **Check the disk before attaching it to VirtualBox.** Opening the disk can change its header. Starting the guest changes the contents of the disk.
+
+| System | How to calculate a file’s SHA-256 checksum |
+| --- | --- |
+| FreeBSD or OpenBSD | `sha256 filename` |
+| Linux | `sha256sum filename` |
+| macOS | `shasum -a 256 filename` |
+| Windows PowerShell | `Get-FileHash filename -Algorithm SHA256` |
+
+Replace `filename` with the actual name of the file. Compare all 64 hexadecimal digits with the corresponding entry in the checksum list. If the numbers differ, download the affected part again. On Linux, `sha256sum -c SHA256SUMS-downloads.txt` checks the whole download in one pass. Run `sha256sum -c SHA256SUMS` in the folder containing the extracted disk.
+
+### Maintaining the downloads
+
+The [repackaging workflow](.github/workflows/repackage.yml) starts with the original releases and the checksums in [the edition list](collection/editions.json). It checks every part of the original archive, extracts the disk and records its SHA-256 checksum along with the exact settings used to test it. The [packaging script](collection/package.sh) adds the [edition guide](collection/guide.py) and the other accompanying files. It extracts the disk from the new ZIP to verify that its checksum still matches. A single punctuation change in the guide can change the checksum of the ZIP. It should have no effect on a single byte of the disk.
+
+The [build workflow](.github/workflows/desktops.yml) handles new installations. To request one, start a commit message on `development` with `[build midnightbsd]`. Substitute `nextbsd`, `gershwin`, `dragonfly` or `redbsd`, use a comma-separated list or select `all`. A temporary compressed archive carries the installation from the build job to the test job. GitHub Actions retains that archive for seven days.
+
+| Start the commit message with | What the workflow does |
+| --- | --- |
+| `[test midnightbsd BUILD_RUN_ID]` | Test the archived installation again. |
+| `[repair midnightbsd BUILD_RUN_ID]` | Change the display or input configuration on a copy of an Xfce disk and test the resulting new disk. |
+| `[publish midnightbsd BUILD_RUN_ID TEST_RUN_ID]` | Reuse the successful graphical test for that exact installation if only publication needs another attempt. |
+
+Replace `BUILD_RUN_ID` and `TEST_RUN_ID` with the corresponding GitHub Actions run numbers from their URLs. A publication retry checks the origin of the test record and matches the tested disk’s checksum with the archive before proceeding. The [publication script](collection/publish.sh) compares each uploaded file’s size and checksum with the local copy. When GitHub requires a maintainer to create the tag, prepare a draft prerelease named `development-EDITION-BUILD_RUN_ID` at the build commit, using the edition name and the build’s numeric identifier.
+
+### License
+
+The project’s original scripts, workflows, configuration and documentation use the [Unlicense](LICENSE). Each operating system and its bundled applications retain their individual licenses. See the [third-party notices](THIRD-PARTY-NOTICES.txt).

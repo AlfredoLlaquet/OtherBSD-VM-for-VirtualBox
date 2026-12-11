@@ -97,8 +97,13 @@ def guest_shutdown(edition, name, evidence, control, keyboard, write, state, num
         time.sleep(2)
         write("CheckOut_TheCrumbs.org")
         time.sleep(2)
-        write("/sbin/shutdown -p now")
-        method = "shutdown -p now in an administrator terminal"
+        if edition in ("midnightbsd", "redbsd"):
+            # Avoid the EFI shutdown call that remained stuck after syncing and detaching USB.
+            write("/sbin/sysctl hw.efi.poweroff=0 && /sbin/shutdown -p now")
+            method = "shutdown -p now with hw.efi.poweroff set to 0 in an administrator terminal"
+        else:
+            write("/sbin/shutdown -p now")
+            method = "shutdown -p now in an administrator terminal"
 
     deadline = time.monotonic() + 150
     synced, halted = False, False

@@ -1,0 +1,22 @@
+{
+  "midnightbsd": {
+    "name": "midnightbsd-amd64",
+    "sha256": "f473f85d1d5fb3c990e3cca062d0e172edbf312374ca79186ca9e32df7bb1f22"
+  },
+  "nextbsd": {
+    "name": "nextbsd-amd64",
+    "sha256": "06d8abede4b51da25cb0ca6342070ebeca097230dd98f71705dae2e7eca66901"
+  },
+  "gershwin": {
+    "name": "gershwin-amd64",
+    "sha256": "c9a0485b129c0d14f672050f24103cdd574cb1d32a80d8a8bf906fce6d9cad43"
+  },
+  "dragonfly": {
+    "name": "dragonfly-amd64",
+    "sha256": "24fc88afb79d7bbc418a8e351767394e7ba81ba9a59864ce8d3bd8e3bfe089f6"
+  },
+  "redbsd": {
+    "name": "redbsd-amd64",
+    "sha256": "7c553b230c0e5d70f3aa81b5dedb564086e3d8185a4b059b04861dfbb12c68d3"
+  }
+}
