@@ -9,7 +9,7 @@ PROFILES = json.loads(Path(__file__).with_name("editions.json").read_text())
 TERMINALS = {'midnightbsd': 'To open a terminal, press Alt+F2, type xterm and press Enter.',
  'nextbsd': 'In the Workspace menu, choose File > New Window. In the File Viewer sidebar, '
             'click System under Domains. In the list on the right, double-click Applications. '
-            'Scroll down to Terminal and double-click it.',
+            'Double-click Terminal.app. Scroll down in the list if you do not see it.',
  'gershwin': 'Double-click the black Terminal icon in the middle of the Dock at the bottom of the screen.',
  'dragonfly': 'To open a terminal, press Alt+F2, type xterm and press Enter.',
  'redbsd': 'To open a terminal, press Alt+F2, type xterm and press Enter.'}
@@ -103,7 +103,8 @@ Type passwd and press Enter. If asked for the current password, press Enter. Typ
 Save your NextBSD session
 
 Save your work and leave the desktop running. Close the virtual machine window. In the Close Virtual Machine dialog, select Save the machine state and click OK. Wait until VirtualBox Manager shows Saved. You can now turn off your computer.
-Next time, select the same machine in VirtualBox Manager and click Start. Your desktop and open programs resume. Keep your machine folder and its VDI together. VirtualBox saves the machine's memory separately from the VDI.
+Next time, select the same machine in VirtualBox Manager and click Start. The saved desktop reappears. Keep your machine folder and its VDI together. VirtualBox saves the machine's memory separately from the VDI.
+{("On Gershwin, the clock kept running after the desktop resumed. The test did not confirm that the mouse or keyboard worked after resume. The Terminal instructions above worked from a fresh start. Change your password in that first session." if edition == "gershwin" else "On NextBSD Desktop, the tester opened Terminal.app and ran a command after the desktop resumed.")}
 The guest's own Shut Down command can leave the virtual machine running. A dark screen or a pause in console messages does not confirm that the guest has finished writing to disk.
 """)
     else:

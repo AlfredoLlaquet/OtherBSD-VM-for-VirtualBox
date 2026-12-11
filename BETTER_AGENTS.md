@@ -62,6 +62,7 @@ The coordinator must first collect every participant’s current changes, commit
 | `collection/original-disks.json` | List the independently checked original VDI filenames and SHA-256 values used to identify release disks. |
 | `collection/update_readme.py` | Update the download table and screenshots from releases whose public download audit passed. |
 | `docs/virtualbox/choose-existing-disk.png`, `docs/virtualbox/disk-on-sata-port-0.png` | Show the actual disk selector and the SATA settings in VirtualBox Manager. |
+| `docs/screenshots/gershwin-terminal.png` | Shows the working shell on a fresh start of the original Gershwin disk in run 48845955973. Packaging checks the disk and picture hashes before including this earlier evidence. |
 | `docs/verification.md` | Record independent checks on the instructions, release identity and download links. |
 | `scripts/workspace.py` | Exercise Terminal through the native NextBSD and Gershwin desktop controls, and check a file across two starts. |
 | `scripts/ufs_shutdown.py` | Read the UFS2 primary superblock through a read-only VDI handle to distinguish a clean unmount from an unfinished shutdown. |
@@ -125,9 +126,7 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-DragonFly, MidnightBSD and RedBSD have verified public ZIPs. Both NextBSD editions opened Workspace on two cold starts. Run 48845955973 also proved that double-clicking Gershwin’s Dock icon opens Terminal and runs a real shell command. The automated NextBSD menu walk and both guest shutdowns were inconclusive. The two guides now explain how to save a running desktop in VirtualBox and resume with Start. Test that exact operation on each edition before packaging. The revised test records optional Terminal and shutdown results separately and retains the actual screenshots. If the guest does not shut down cleanly, the tester discards its disposable copy. The public VDI always comes from the untouched original. Only these two editions still need a ZIP. Keep all work on `development` and leave `main` unchanged.
-
-The next run uses saved revision `f5df3a266593`. Cold-start both Workspace desktops and verify that the signed-in desktop survives saving and resuming. Record Terminal and guest shutdown separately.
+Three public Xfce ZIPs have passed independent verification. Both NextBSD editions passed two cold starts and two VirtualBox saves and resumes in run 48848230544. NextBSD Desktop opened Terminal.app after each resume. Gershwin’s clock advanced after resume, but post-resume keyboard and mouse response remains unverified. Its earlier cold-start test opened Terminal and ran a shell command. Neither guest demonstrated automatic power-off. The two guides recommend saving the running session and explain these limits. Package the unchanged NextBSD and Gershwin disks with test run 48848230544. After the anonymous public download checks, update the README and the independent record. No new guest installation or test is needed. Leave `main` unchanged.
 
 | Task | Run |
 | --- | --- |

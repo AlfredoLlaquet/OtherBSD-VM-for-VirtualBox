@@ -79,7 +79,7 @@ The initial passwords are public. To change them on your copy, first open a term
 | Edition | How to open a terminal |
 | --- | --- |
 | MidnightBSD, DragonFly BSD or RedBSD | Press **Alt+F2**, type `xterm` and press **Enter**. |
-| NextBSD Desktop | In the **Workspace** menu, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Scroll down to **Terminal** and double-click it. |
+| NextBSD Desktop | In the **Workspace** menu, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Double-click **Terminal.app**. Scroll down in the list if you do not see it. |
 | NextBSD with Gershwin | Double-click the black **Terminal** icon in the middle of the Dock at the bottom of the screen. |
 
 In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
@@ -105,7 +105,7 @@ Double-click **Home** to open your files in Thunar. Click **Applications** in th
 
 ### NextBSD Desktop
 
-In the **Workspace** menu at the upper left, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Scroll down to **Terminal** or **TextEdit**. Double-click **Terminal** to enter commands or **TextEdit** to write a document. The Dock runs down the right edge of the screen.
+In the **Workspace** menu at the upper left, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Double-click **Terminal.app** to enter commands or **TextEdit.app** to write a document. Scroll down in the list if you do not see them. The Dock runs down the right edge of the screen.
 
 [NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220)
 
@@ -156,6 +156,8 @@ The first command selects a power-off method that works in VirtualBox. The setti
 On **MidnightBSD**, **RedBSD** and **DragonFly BSD**, wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
 
 **Save your session on either NextBSD edition.** Leave the desktop running and close the virtual machine window. In the **Close Virtual Machine** dialog, select **Save the machine state** and click **OK**. Wait until VirtualBox Manager shows **Saved**. You can now turn off your computer. Next time, select the same machine and click **Start** to return to the desktop you left open. Keep the VirtualBox machine folder and its VDI together. VirtualBox stores the saved memory separately from the VDI.
+
+On **Gershwin**, the restored desktop’s clock kept running. The test could not confirm that the mouse or keyboard worked after resume. The Terminal instructions above worked from a fresh start. Change your password in that first session.
 
 The guest’s own **Shut Down** command can leave the virtual machine running. A dark screen or a pause in the console messages does not confirm that the guest has finished writing to disk.
 
@@ -242,9 +244,11 @@ After each desktop check, the [shutdown test](scripts/power.py) asks the guest t
 
 On either NextBSD edition, the test uses the USB Tablet to select **Shut Down** in the desktop menu. If VirtualBox stays on, the tester looks for evidence of a complete halt. For example, it can read the UFS partition’s primary superblock without mounting it. After the guest reports that its services stopped and it requested a kernel halt, a change from mounted to clean confirms that UFS finished its writes. The report distinguishes that result from a guest that powered itself off. If the shutdown remains unverified, the tester discards the disposable copy and uses a fresh one for the next cold boot. The reader’s disk receives none of these keystrokes.
 
+[The December 11 test](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48848230544) cold-started two copies of each NextBSD edition. All four boots reached Workspace. VirtualBox saved and restored each signed-in desktop. On **NextBSD Desktop**, the tester followed the File Viewer instructions and ran a shell command in **Terminal.app** after each resume. On **Gershwin**, the desktop reappeared with its clock running, but the screen showed no response to the tester’s mouse or keyboard. [An earlier cold start of the same Gershwin disk](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48845955973/job/150198403384) did open Terminal from the Dock and run a shell command. That earlier check supplied Gershwin’s terminal screenshot. Neither edition demonstrated an automatic power-off in the save-and-resume tests.
+
 ### Finding the software on a powered-off disk
 
-On Xfce, the test asks the system’s own package manager for the list of installed names and versions. The runner temporarily forwards a local port to the guest to receive the list, then removes the forwarding rule. The package manager never needs to refresh its catalog or download an update.
+On Xfce, the test asks the system’s own package manager for the list of installed names and versions. The runner temporarily forwards a local port to the guest to receive the list, then removes the forwarding rule. The package manager never needs to refresh its catalog or download an update. DragonFly reported 420 installed packages and RedBSD reported 390. On MidnightBSD, reading `/var/db/mport/master.db` from the disk supplied all 488 installed package names and versions.
 
 The [offline inventory](collection/inventory.sh) can also read a UFS disk without starting the operating system. It makes a sparse, raw copy and asks [Sleuth Kit](https://www.sleuthkit.org/sleuthkit/) to locate the partition labeled `otherbsdroot`. The [reader](scripts/read_ufs_inventory.py) walks the allocated directory entries and reads the native package database by its inode, the filesystem’s identifier for that file. None of the guest’s programs run. Nothing mounts or writes to the original VDI.
 

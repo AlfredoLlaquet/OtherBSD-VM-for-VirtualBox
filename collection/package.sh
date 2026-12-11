@@ -34,6 +34,21 @@ if [[ -f $proof/disk.json ]]; then
     jq -e --arg sha "$original" --arg name "$name.vdi" --argjson settings "$profile" \
         '.sha256 == $sha and .filename == $name and .settings == $settings' "$proof/disk.json" > /dev/null
 fi
+# This earlier test opened Terminal after a cold start on this exact Gershwin VDI.
+# Keep the separate save/resume report intact. A replacement disk cannot inherit the picture.
+if [[ $edition == gershwin && ! -e $output/terminal.png &&
+      $original == c9a0485b129c0d14f672050f24103cdd574cb1d32a80d8a8bf906fce6d9cad43 ]]; then
+    picture="$root/docs/screenshots/gershwin-terminal.png"
+    printf '%s  %s\n' 1da184d94e585dfdbdfedb81feff0524e39677046eeb4a8271d1c669e51fdb29 "$picture" | sha256sum --check
+    cp "$picture" "$output/terminal.png"
+    cat >> "$output/verification.txt" <<'EVIDENCE'
+
+The separate terminal.png shows this same disk after a cold start. In that earlier
+test, double-clicking Terminal in the Dock opened the shell, which printed WORKDESK.
+The screenshot does not establish that the keyboard or mouse worked after a resume.
+Earlier VirtualBox test: https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48845955973/job/150198403384
+EVIDENCE
+fi
 printf '%s  %s.vdi\n' "$original" "$name" > SHA256SUMS
 capacity=$(qemu-img info -f vdi --output=json "$disk" | jq -er '."virtual-size"')
 {
