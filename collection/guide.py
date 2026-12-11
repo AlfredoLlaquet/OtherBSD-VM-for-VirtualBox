@@ -7,7 +7,8 @@ import textwrap
 
 PROFILES = json.loads(Path(__file__).with_name("editions.json").read_text())
 TERMINALS = {'midnightbsd': 'To open a terminal, press Alt+F2, type xterm and press Enter.',
- 'nextbsd': 'In Workspace, open System Disk, then System and Applications. Double-click Terminal.',
+ 'nextbsd': 'In Workspace, choose Go > Go to Folder, enter /System/Applications and press Enter. '
+            'Double-click Terminal.',
  'gershwin': 'Click the Terminal icon in the Dock.',
  'dragonfly': 'To open a terminal, press Alt+F2, type xterm and press Enter.',
  'redbsd': 'To open a terminal, press Alt+F2, type xterm and press Enter.'}
@@ -83,7 +84,7 @@ Select the machine in VirtualBox Manager and click Start. Wait for the graphical
         write(f"""
 Sign in and change your password
 
-If you see a sign-in screen, enter admin as the username, leave the password blank and press Enter. If Workspace is already open, you are signed in.
+{("NextBSD signs you in automatically as admin and opens Workspace. The initial password is blank." if edition == "nextbsd" else "At the sign-in screen, enter admin as the username. Leave Password blank and press Enter. Gershwin then opens Workspace.")}
 
 {TERMINALS[edition]}
 Type passwd and press Enter. If asked for the current password, press Enter. Type your new password twice as prompted. The terminal does not display the characters you type.

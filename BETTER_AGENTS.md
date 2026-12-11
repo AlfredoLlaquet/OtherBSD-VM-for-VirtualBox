@@ -99,3 +99,5 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 - **December 11, 2026. ZIP packages and public verification.** Replaced independent release formats with the collection’s six-file ZIP. Small downloads are one ZIP. Larger downloads have numbered parts followed by the ZIP file readers open. The release includes the printable guide, image information, checksums, screenshots and desktop test results. The public download check retrieves every part without signing in and confirms the disk identity. No installed system changes as part of this operation.
 
 - **December 11, 2026. Workspace power controls.** Use the VirtualBox 7.2.22 Python interface to reach the running console and use the desktop’s Shut Down command. A missing control or a timeout is recorded as a failed test.
+
+The ZIP release for nextbsd,gershwin uses the repeated VirtualBox check from [run 48840218222](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840218222). Wait for a successful shutdown result before packaging the original disk.
