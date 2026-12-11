@@ -132,6 +132,8 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All five desktops passed the two-boot check. DragonFly passed shutdown and its public download audit. MidnightBSD and RedBSD passed their shutdown retry using hw.efi.poweroff=0 on the running copy. Their ZIPs can now be packaged from run 48841354352. NextBSD reached the shutdown dialog. Gershwin requested a halt, but VirtualBox stayed on. The next test checks the actual Terminal menu path, confirmation and the filesystem’s clean-unmount flag before accepting a halted guest. The NextBSD confirmation button accepts Return. Disks with unconfirmed shutdown must stay out of the verified ZIP index. Only NextBSD Desktop and Gershwin need another guest test. Keep all existing verified disks.
 
+The next run uses saved revision `652a223f40aa`. Verify Terminal and shutdown in both Workspace desktops. Package the two Xfce disks from their successful shutdown tests.
+
 | Task | Run |
 | --- | --- |
 | Original two-boot checks (all passed) | [48837051179](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48837051179) |
