@@ -13,12 +13,10 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 | Edition | Desktop | RAM (MB) | Processors | Download size | Download |
 | --- | --- | ---: | ---: | ---: | --- |
 | MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | 1.87 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-midnightbsd-48843982946-1/midnightbsd-amd64.zip) |
-| NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | — | ZIP in preparation |
-| NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | — | ZIP in preparation |
+| NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | 0.95 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-nextbsd-48850319655-1/nextbsd-amd64.zip) |
+| NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | 2.32 GB | [.z01](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-gershwin-48850319655-1/gershwin-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-gershwin-48850319655-1/gershwin-amd64.zip) |
 | DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | 1.74 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-dragonfly-48839633053-1/dragonfly-amd64.zip) |
 | RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | 2.11 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-redbsd-48843982946-1/redbsd-amd64.zip) |
-
-> This is the development branch. “ZIP in preparation” means that the public download has not yet passed all checks.
 
 ## Download and extract your virtual disk
 
@@ -107,17 +105,17 @@ Double-click **Home** to open your files in Thunar. Click **Applications** in th
 
 In the **Workspace** menu at the upper left, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Double-click **Terminal.app** to enter commands or **TextEdit.app** to write a document. Scroll down in the list if you do not see them. The Dock runs down the right edge of the screen.
 
-[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-nextbsd-46478517220)
+[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-nextbsd-48850319655-1)
 
-![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-nextbsd-46478517220/desktop.png)
+![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-nextbsd-48850319655-1/desktop.png)
 
 ### NextBSD with Gershwin
 
 Double-click **System Disk** to browse the disk in Workspace. Double-click the black **Terminal** icon in the middle of the Dock at the bottom of the screen. The menus at the top now belong to Terminal. Click the desktop to bring back the Workspace menus.
 
-[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-gershwin-46478517220)
+[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-gershwin-48850319655-1)
 
-![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-gershwin-46478517220/desktop.png)
+![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-gershwin-48850319655-1/desktop.png)
 
 ### DragonFly BSD with Xfce
 
