@@ -78,3 +78,5 @@ Use the original release files and verify their SHA-256 checksums. Test only a d
 - `collection/editions.json` lists the original download, checksums and hardware settings for each desktop.
 - `collection/refresh.py` authenticates the download and compares the disk before and after the test.
 - `collection/verify.sh` selects the appropriate VirtualBox checks, runs them and checks the results.
+
+Use the actual desktop shutdown command on the second boot, including Workspace’s Shut Down menu. `scripts/power.py` selects the guest menu or runs the guest shutdown command and checks the resulting power state. The updated verifier can obtain the actual package inventory through a temporary NAT forwarding rule. The original disk is never opened for writing.

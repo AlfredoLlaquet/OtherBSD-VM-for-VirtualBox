@@ -72,32 +72,37 @@ def capture(path):
 def package_list(edition, evidence):
     """Ask the running Xfce session for the names and versions on this copy."""
     query = "mport list" if edition == "midnightbsd" else "/usr/local/sbin/pkg query '%n-%v'"
-    # The listener exists only on the runner's loopback interface. VirtualBox
-    # maps 10.0.2.2 to that interface when its default NAT policy allows it.
-    with socket.socket() as listener:
-        listener.bind(("127.0.0.1", 0))
-        listener.listen(1)
-        listener.settimeout(8)
-        port = listener.getsockname()[1]
-        write(f"({query} && echo END-OF-PACKAGES) | nc -w 3 10.0.2.2 {port}")
-        try:
-            channel, _ = listener.accept()
-            with channel, channel.makefile("rb") as stream:
-                channel.settimeout(8)
-                lines = []
-                for _ in range(20000):
-                    raw = stream.readline(2048)
-                    if not raw:
-                        break
-                    if raw == b"END-OF-PACKAGES\n":
-                        if any("xterm" in value for value in lines):
-                            (evidence / "PACKAGES.txt").write_text(
-                                f"Installed software reported by {query} on the test disk\n\n"
-                                + "\n".join(sorted(lines)) + "\n")
-                        break
-                    lines.append(raw.decode("utf-8", errors="replace").strip())
-        except OSError as error:
-            print("No package report arrived from the guest:", error, flush=True)
+    # Send the query to a temporary guest listener. Only the test runner can
+    # reach its forwarded port. Remove the forwarding rule as soon as the query finishes.
+    with socket.socket() as reserve:
+        reserve.bind(("127.0.0.1", 0))
+        port = reserve.getsockname()[1]
+    result = "/tmp/otherbsd-installed-packages"
+    control("natpf1", f"inventory,tcp,127.0.0.1,{port},,{port}")
+    try:
+        write(f"({query} && echo END-OF-PACKAGES) > {result} && nc -l {port} < {result} >/dev/null 2>&1 &")
+        time.sleep(2)
+        for _ in range(3):
+            try:
+                with socket.create_connection(("127.0.0.1", port), timeout=5) as channel, channel.makefile("rb") as stream:
+                    lines = []
+                    for _ in range(20000):
+                        raw = stream.readline(2048)
+                        if not raw:
+                            break
+                        if raw == b"END-OF-PACKAGES\n":
+                            if any("xterm" in value for value in lines):
+                                (evidence / "PACKAGES.txt").write_text(
+                                    f"Installed software reported by {query} on the test disk\n\n"
+                                    + "\n".join(sorted(lines)) + "\n")
+                                return
+                            break
+                        lines.append(raw.decode("utf-8", errors="replace").strip())
+            except OSError as error:
+                print("The package inventory connection did not complete:", error, flush=True)
+            time.sleep(2)
+    finally:
+        control("natpf1", "delete", "inventory")
 
 
 def installation_record(edition, evidence):
@@ -271,17 +276,8 @@ def main():
         for number in (1, 2):
             vbox("startvm", NAME, "--type", "headless")
             check(edition, evidence, number)
-            control("acpipowerbutton")
-            for _ in range(18):
-                time.sleep(2)
-                if vm_state(NAME) == "poweroff":
-                    shutdowns.append(f"Boot {number} ended when the guest responded to the power button.")
-                    break
-            else:
-                shutdowns.append(f"After boot {number}, VirtualBox powered off the disposable copy after waiting 36 seconds.")
-                vbox("controlvm", NAME, "poweroff", quiet=True)
-                if vm_state(NAME) != "poweroff":
-                    raise RuntimeError("VirtualBox could not power off the verified session")
+            from power import guest_shutdown
+            shutdowns.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number))
         boot_mode = "UEFI" if firmware == "efi64" else "BIOS"
         installation_record(edition, evidence)
         proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MB of memory, {processors} processor, {boot_mode}\n"
