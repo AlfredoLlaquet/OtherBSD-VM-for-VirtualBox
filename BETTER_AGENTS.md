@@ -4,6 +4,11 @@ In this file, the agents must maintain the change history, record the decisions 
 
 Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verbatim. Record each change here and update the file map in the same commit. The public holding page lives on `main`. Build, test, and document the editions on `development`. Commit the documentation and recipes here. Publish new downloads as separate GitHub prereleases for testing. Leave the downloads that readers reach from `main` intact until Alfredo requests promotion.
 
+
+## Before launching GitHub Actions
+
+The coordinator must first collect every participant’s current changes, commit and push them to GitHub, and confirm the remote branch contains them. Keep one current recovery section in this file. Before launch, record what is complete, what remains, any unresolved problem, the tests to run and the next step. Add the run number as soon as GitHub assigns it. A successor must be able to resume from the repository. Use documentation-only commits for status updates and rerun only the affected jobs.
+
 ## Image and documentation decisions
 
 - Use the named upstream system and desktop for each edition. Record the exact media used, digest, hardware settings, and sign-in procedure. Credit each upstream project and retain its installed licenses.
@@ -22,6 +27,7 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 
 | Path | Purpose |
 | --- | --- |
+| `.gitignore` | Keep generated disks, archives and Python caches out of Git. |
 | `AGENTS.md` | Direct editors to this maintenance record. |
 | `BETTER_AGENTS.md` | Track decisions, their implementation, the file map, and change history. |
 | `README.md` | Edition index, VirtualBox setup, sign-in, and build information. |
@@ -100,23 +106,28 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 - **December 11, 2026. Workspace power controls.** Use the VirtualBox 7.2.22 Python interface to reach the running console and use the desktop’s Shut Down command. A missing control or a timeout is recorded as a failed test.
 
-The ZIP release for nextbsd,gershwin uses the repeated VirtualBox check from [run 48840218222](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840218222). Wait for a successful shutdown result before packaging the original disk.
 - **December 11, 2026. Recorded the exact shutdown failure before retrying.** [The first power-off run](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48839344552) proved that DragonFly powered off when the guest requested it and did so again on the second start. On MidnightBSD and RedBSD the actual console screenshots showed a successful switch from `desktop` to `root`, the guest’s power-down request, services stopping, `All buffers synced.` and USB devices detaching. Both screens stopped at `uhub0: detached`. Neither guest reported a halt or switched itself off. That is a failed power-off test, even though the desktop and disk-write tests passed. The two Workspace tests stopped earlier because the tester used the wrong VirtualBox SDK accessor. `scripts/power.py` now calls the documented `getVirtualBox()` method from the pinned 7.2.22 bindings. [The Workspace retry](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840218222) tests that change.
 - **December 11, 2026. Testing a shutdown workaround.** `scripts/power.py` now sets `hw.efi.poweroff=0` for the running MidnightBSD and RedBSD test copies before calling `shutdown -p now`. The two commands are joined with `&&`, so a missing setting cannot produce a false success. The workaround is based on the [FreeBSD report of this exact VirtualBox EFI symptom](https://lists.freebsd.org/pipermail/freebsd-stable/2021-April/093630.html). It changes no file in either distributed disk. The two actual guest tests must pass before the public guide recommends it.
 
+- `docs/virtualbox/choose-existing-disk.png` — Show the existing-disk option and Finish button in the real VirtualBox wizard.
+- `docs/virtualbox/disk-on-sata-port-0.png` — Show the selected disk on the SATA controller and its port.
+- `docs/verification.md` — Record the independent settings walkthrough and compressed download checks.
+- `collection/original-disks.json` — Preserve the original VDI filenames and checksums from the source releases.
+- `collection/update_readme.py` — Read public release and test results, then update verified download links and sizes.
 
 ## December 11, 2026 — Recovery checkpoint for the desktop collection
 
-Alfredo authorized work on the development branches of FreeBSD15-VM-for-VirtualBox, OtherBSD-VM-for-VirtualBox and OpenBSD8-VM-for-VirtualBox. Keep main and its existing releases unchanged. He wants ZIP files, with the original VDI and five accompanying files in each archive. The three READMEs use the same structure. A row marked “ZIP in preparation” must not offer a download until its test and public download audit have both passed.
+Keep work and releases on `development`. Never alter `main` or its downloads until Alfredo authorizes promotion. All five desktops passed the two-boot check. DragonFly also powered off cleanly and reported 420 installed packages. On MidnightBSD and RedBSD, shutdown synced the filesystems and stopped after detaching USB. The current test tries the alternate firmware power-off setting on a disposable disk. The NextBSD and Gershwin shutdown tests still need confirmation from inside Workspace. The previous NextBSD test reached its confirmation dialog. Gershwin invoked the operating system’s halt command, but the firmware left the virtual machine on. No disk has been modified.
 
-The README, packaging code and VirtualBox tests are committed here. The exact original VDI filenames and SHA-256 values are in `collection/original-disks.json` (the `name` field excludes the .vdi suffix). These identities were recovered from the original public releases. The source archive URLs and SHA-256 values are in `collection/editions.json`. Every test and archive can be recovered from those sources without reinstalling a guest. GitHub retains the successful test artifacts for 30 days. The source downloads and released ZIPs remain available after those artifacts expire.
-
-| Work | GitHub Actions run |
+| Task | Run |
 | --- | --- |
-| Original two-boot checks (all editions passed) | [48837051179](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48837051179) |
-| Desktop and guest shutdown tests | [48839344552](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48839344552) |
-| Repeated tests after a verification fix | [48840218222](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840218222) |
-| First ZIP publication and public download audit | [48839633053](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48839633053) |
-| ZIP publication from the repeated tests | [48840504728](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840504728) |
+| Original two-boot checks (all passed) | [48837051179](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48837051179) |
+| Guest shutdown tests | [48839344552](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48839344552) |
+| Targeted shutdown retry | [48840218222](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840218222) |
+| ZIP creation and anonymous download audit | [48839633053](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48839633053) |
+| ZIP audit for the targeted retry | [48840504728](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840504728) |
+| MidnightBSD and RedBSD firmware shutdown test | [48841354352](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48841354352) |
 
-**How to resume.** Open the run for each edition and read the named job. A failed sibling does not invalidate a successful job. The ZIP job must pass the final step that anonymously downloads the new ZIP, extracts the VDI and matches the original hash. Check that the release is a prerelease, has no standalone VDI and contains all advertised ZIP parts. Update the download row using their actual sizes and download URLs, and point the screenshot and report to the same release. The other sections of the README are already in place. If one test failed, use the job log and diagnostics to fix that test. Repeat only the affected editions. Use `[check disks EDITION]` in a development commit that changes a verifier or `collection/` and `[package ZIP EDITION RUN_NUMBER]` in a later development commit to use that successful test. Neither operation installs an operating system. Do not fast-forward main.
+**How to resume.** Check the individual edition jobs in the table. Preserve successful results. For an unfinished edition, use the job log and diagnostics before repeating a test. Test copies only. Never rebuild a guest to change packaging. An edition is ready when the release job downloads its public ZIP and matches the original disk checksum. Run `python3 collection/update_readme.py AlfredoLlaquet/OtherBSD-VM-for-VirtualBox` to fill verified links and sizes in the README. Review the diff on development. The working checklist is the download table and [independent verification record](docs/verification.md).
+
+Original download checksums and hardware settings are in `collection/editions.json`. The enduring VDI identities are in `collection/original-disks.json`. Successful proof artifacts live on GitHub Actions for 30 days. After that, the same source disks can be retested without reinstalling.

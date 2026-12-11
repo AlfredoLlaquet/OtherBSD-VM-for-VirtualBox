@@ -42,6 +42,10 @@ On a **FreeBSD host**, you can extract any edition from a terminal. If you don�
 10. Back in the **Hard Disk Selector**, select that disk and click **Choose**.
 11. **Click Finish.** Your new machine appears in VirtualBox Manager. Leave the machine powered off while you set up its hardware.
 
+The MidnightBSD Xfce example shows the existing disk selected. **Finish** is in the lower right corner.
+
+![VirtualBox with the existing MidnightBSD Xfce disk selected and Finish visible](docs/virtualbox/choose-existing-disk.png)
+
 ## Configure your virtual machine
 
 1. Select the machine you just created. Click **Settings** and open **Storage**.
@@ -53,6 +57,10 @@ On a **FreeBSD host**, you can extract any edition from a terminal. If you don�
 7. Open **Display → Screen**. Select **VBoxVGA** for either NextBSD edition or **VMSVGA** for the three Xfce editions. Set **Video Memory** to **128 MB**. VirtualBox may warn that it recommends a different controller for NextBSD. Keep **VBoxVGA** for these two disks. Leave **3D Acceleration** unchecked.
 8. Open **Network → Adapter 1**. Check **Enable Network Adapter**. Choose **NAT** in the **Attached to** list and **Intel PRO/1000 MT Desktop (82540EM)** for **Adapter Type**. Check **Virtual Cable Connected**.
 9. **Click OK** to save the settings and return to VirtualBox Manager.
+
+Here is the storage setup for MidnightBSD Xfce. The disk is under **Controller: AHCI**, and the field on the right shows **SATA Port 0**.
+
+![The MidnightBSD Xfce disk attached to SATA Port 0](docs/virtualbox/disk-on-sata-port-0.png)
 
 ## Start your virtual machine
 
@@ -66,7 +74,13 @@ Select your machine in VirtualBox Manager and **click Start**. A new window show
 | NextBSD Desktop | NextBSD signs you in automatically as `admin` and opens Workspace. The initial password is blank. |
 | NextBSD with Gershwin | Enter `admin` as the username, leave **Password** blank and press **Enter**. Gershwin then opens Workspace. |
 
-The initial passwords are public. Change them on your own copy. On an Xfce desktop, press **Alt+F2**, type `xterm` and press **Enter**. In NextBSD Desktop, choose **File → New Window** in Workspace, then **Go → Go to Folder**, enter `/System/Applications` and double-click **Terminal**. In Gershwin, click the **Terminal** icon in the Dock.
+The initial passwords are public. To change them on your copy, first open a terminal.
+
+| Edition | How to open a terminal |
+| --- | --- |
+| MidnightBSD, DragonFly BSD or RedBSD | Press **Alt+F2**, type `xterm` and press **Enter**. |
+| NextBSD Desktop | From the **Workspace** menu, choose **File → New Window**. Choose **Go → Go to Folder**, enter `/System/Applications` and press **Enter**. Double-click **Terminal**. |
+| NextBSD with Gershwin | Click the **Terminal** icon in the Dock. |
 
 In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
 
@@ -150,6 +164,8 @@ Confirm the shutdown if prompted. Wait until VirtualBox Manager shows **Powered 
 Alfredo Llaquet-Alsina is a BSD enthusiast and a writer. His literary work is freely available at [www.TheCrumbs.org](https://www.thecrumbs.org/).
 
 ## Nerd Section
+
+The [independent verification record](docs/verification.md) identifies the original disks and records the graphical setup walkthrough and separate download checks.
 
 ### How the image is prepared and verified
 

@@ -3,6 +3,7 @@ on:
   push:
     branches: [development]
     paths:
+      - BETTER_AGENTS.md
       - .github/workflows/repackage.yml
       - collection/**
       - editions/**
