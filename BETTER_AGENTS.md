@@ -142,6 +142,8 @@ The next run uses saved revision `652a223f40aa`. Verify Terminal and shutdown in
 | ZIP creation and anonymous download audit | [48839633053](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48839633053) |
 | ZIP audit for the targeted retry | [48840504728](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48840504728) |
 | MidnightBSD and RedBSD firmware shutdown test | [48841354352](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48841354352) |
+| NextBSD Desktop and Gershwin Terminal and shutdown | [48843983042](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48843983042) |
+| MidnightBSD and RedBSD publication and public downloads | [48843982946](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48843982946) |
 
 **How to resume.** Check the individual edition jobs in the table. Preserve successful results. For an unfinished edition, use the job log and diagnostics before repeating a test. Test copies only. Never rebuild a guest to change packaging. An edition is ready when the release job downloads its public ZIP and matches the original disk checksum. Run `python3 collection/update_readme.py AlfredoLlaquet/OtherBSD-VM-for-VirtualBox` to fill verified links and sizes in the README. Review the diff on development. The working checklist is the download table and [independent verification record](docs/verification.md).
 
