@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# This intermediate archive lasts seven days. Only collection/package.sh makes release downloads.
 set -euo pipefail
 work=$1
 edition=$2

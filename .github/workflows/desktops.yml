@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   select:
-    if: contains(github.event.head_commit.message, '[build ') || contains(github.event.head_commit.message, '[test ') || contains(github.event.head_commit.message, '[publish ') || contains(github.event.head_commit.message, '[repair ')
+    if: startsWith(github.event.head_commit.message, '[build ') || startsWith(github.event.head_commit.message, '[test ') || startsWith(github.event.head_commit.message, '[publish ') || startsWith(github.event.head_commit.message, '[repair ')
     runs-on: ubuntu-24.04
     outputs:
       editions: ${{ steps.select.outputs.editions }}
@@ -21,7 +21,7 @@ jobs:
           python3 - <<'PY'
           import json, os, re
           editions = ['midnightbsd', 'nextbsd', 'gershwin', 'dragonfly', 'redbsd']
-          mode, selected, run, evidence = re.search(r'\[(build|test|publish|repair) ([a-z,]+)(?: ([0-9]+))?(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
+          mode, selected, run, evidence = re.match(r'\[(build|test|publish|repair) ([a-z,]+)(?: ([0-9]+))?(?: ([0-9]+))?\]', os.environ['MESSAGE']).groups()
           values = editions if selected == 'all' else selected.split(',')
           assert values and all(v in editions for v in values)
           assert (mode != 'build') == bool(run)
@@ -70,7 +70,7 @@ jobs:
       - if: needs.select.outputs.mode == 'build'
         name: Install from checked media and export VDI
         run: python3 -u scripts/build.py "${{ matrix.edition }}" "$RUNNER_TEMP/build"
-      - name: Verify archive
+      - name: Compress the untested disk for transport between jobs
         run: bash scripts/archive.sh "$RUNNER_TEMP/build" "${{ matrix.edition }}"
       - uses: actions/upload-artifact@v7
         with:
@@ -93,7 +93,7 @@ jobs:
     needs: [select, build]
     if: always() && !cancelled() && needs.select.result == 'success'
     runs-on: ubuntu-24.04
-    timeout-minutes: 65
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -114,6 +114,7 @@ jobs:
           path: ${{ runner.temp }}/check/archive
           github-token: ${{ github.token }}
           run-id: ${{ env.SOURCE }}
+      - run: bash scripts/host.sh
       - if: env.EVIDENCE != ''
         uses: actions/download-artifact@v5
         with:
@@ -138,27 +139,36 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$EVIDENCE/jobs?per_page=100" | jq -e --arg job "verify ($EDITION)" '.jobs | any(.name == $job and (.steps | any(.name == "Exercise the installed session in VirtualBox" and .conclusion == "success")))'
           grep -F " · $EDITION · " "$RUNNER_TEMP/check/evidence/verification.txt"
           test -s "$RUNNER_TEMP/check/evidence/desktop.png"
-      - if: env.EVIDENCE == ''
-        run: bash scripts/host.sh
-      - if: env.EVIDENCE == ''
-        name: Extract and check VDI digest
+      - name: Extract the original disk and check its SHA-256 checksum
         working-directory: ${{ runner.temp }}/check
         run: |
           (cd archive && sha256sum -c SHA256SUMS)
           7z x -bd "archive/$EDITION-amd64.7z.001" > /dev/null
           sha256sum -c archive/VDI.sha256
       - if: env.EVIDENCE == ''
-        run: bash scripts/vbox-host.sh
-      - if: env.EVIDENCE == ''
         name: Exercise the installed session in VirtualBox
-        run: /usr/bin/python3 -u scripts/verify.py "$EDITION" "$RUNNER_TEMP/check"
-      - if: failure() && matrix.edition == 'dragonfly' && env.EVIDENCE == ''
-        name: Read the tested DragonFly disk's native Xorg and session logs
-        run: python3 -u scripts/dragonfly-diagnostics.py "$RUNNER_TEMP/check"
-      - name: Publish verified development prerelease
+        env:
+          COLLECTION_HOST_READY: '1'
+        run: bash collection/verify.sh "$EDITION" "$RUNNER_TEMP/check/$EDITION-amd64.vdi" "$RUNNER_TEMP/check/evidence"
+      - name: Package the untouched disk that passed the graphical test
+        run: |
+          work="$RUNNER_TEMP/check"
+          digest=$(cut -d' ' -f1 "$work/archive/VDI.sha256")
+          grep -Fx "Original VDI SHA-256: $digest" "$work/evidence/verification.txt"
+          for name in PACKAGES.txt verification.txt desktop.png; do
+            test -s "$work/evidence/$name"
+          done
+          case "$EDITION" in
+            midnightbsd|dragonfly|redbsd) test -s "$work/evidence/terminal.png" ;;
+          esac
+          bash collection/package.sh "$EDITION" "$work/$EDITION-amd64.vdi" "$work/evidence" "$work/release"
+      - name: Publish the checked development prerelease
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bash scripts/publish.sh "$EDITION" "$SOURCE" "$RUNNER_TEMP/check"
+        run: |
+          RELEASE_TARGET=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE" --jq .head_sha)
+          export RELEASE_TARGET
+          bash collection/publish.sh "$EDITION" "$RUNNER_TEMP/check/release" "development-$EDITION-$SOURCE"
       - if: always() && env.EVIDENCE == ''
         uses: actions/upload-artifact@v7
         with:

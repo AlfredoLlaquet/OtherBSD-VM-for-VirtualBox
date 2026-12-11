@@ -2,7 +2,7 @@ In this file, the agents must maintain the change history, record the decisions 
 
 # Maintaining OtherBSD desktops for VirtualBox
 
-Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verbatim. Record each change here and update the file map in the same commit. The public holding page lives on `main`. Build, test, and document the editions on `development`. Commit the documentation and recipes here. Publish large VM disks as development prerelease assets.
+Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verbatim. Record each change here and update the file map in the same commit. The public holding page lives on `main`. Build, test, and document the editions on `development`. Commit the documentation and recipes here. Publish new downloads as separate GitHub prereleases for testing. Leave the downloads that readers reach from `main` intact until Alfredo requests promotion.
 
 ## Image and documentation decisions
 
@@ -10,6 +10,13 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - Keep the desktop disk writable. An installer, a text login, and a picture of a login window each prove different things. Link a desktop download after checking the installed session on VirtualBox with the ISO disconnected.
 - Keep ordinary setup above the README’s Nerd Section. Include actual screenshots, download sizes, checksums, and limitations as the evidence becomes available.
 - Build commands can create or format only the fresh guest disks allocated by the workflow. Test a disposable copy. The release archive keeps the bytes that were verified.
+
+- Keep the same headings, table columns, screenshots, setup sequence, edition guides, and release conventions as the FreeBSD and OpenBSD repositories. Use the names that VirtualBox displays. Put memory in MB beside the number of processors. Give **Finish**, **OK**, and **Start** separate steps. Describe what happens after startup in everyday language. Explain genuine differences where readers encounter them.
+- Preserve the required attribution directly after the README title. Keep **About the Author** immediately before the final **Nerd Section**. Place licensing information at the end of the technical discussion. Use plain American English throughout the repository.
+- Keep upstream projects read-only. Work in Alfredo’s repositories. When Alfredo requests promotion, verify the releases prepared from `development`, update the download links there and then fast-forward `main`. A documentation edit alone must never start a disk build.
+- A change to instructions, packaging or release metadata must preserve the disk byte for byte. Authenticate the original archive, record the extracted disk’s SHA-256 checksum, test a separate copy and compare the checksum of the disk extracted from the new archive. A future operating system change requires its own build and verification.
+- Publish a ZIP for every edition, with numbered `.z01`, `.z02` and later parts only when a single file would exceed GitHub’s size limit. Every archive contains the VDI, its edition-specific `START-HERE.txt`, `SHA256SUMS`, `IMAGE-INFO.txt`, `LICENSE` and `THIRD-PARTY-NOTICES.txt`. Publish the compressed download, guides, checksums and test evidence. Do not offer a standalone VDI. The temporary, unverified compressed file exchanged between GitHub Actions jobs is separate from the release.
+- Keep a clear distinction between the software list a running guest reports and a list of packages requested by an installer. Publish a login screenshot only when the screen appeared. A successful Workspace check establishes that the graphical session opened. Only the Xfce test also exercises a terminal and a file saved across two starts.
 
 ## Repository map
 
@@ -20,7 +27,18 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `README.md` | Edition index, VirtualBox setup, sign-in, and build information. |
 | `LICENSE` | The Unlicense for original project work. |
 | `THIRD-PARTY-NOTICES.txt` | Identify the systems and desktop software distributed under their own terms. |
-| `.github/workflows/desktops.yml` | Select, build, archive, test, and publish requested development editions. |
+| `.github/workflows/desktops.yml` | Select, build, transfer, test, and publish the requested editions on development. |
+| `.github/workflows/repackage.yml` | Verify previously published disks in VirtualBox and retain the evidence for each edition. |
+| `collection/editions.json` | Identify each original download and its SHA-256 checksums. Supply the VirtualBox settings shared by the tests and guides. |
+| `.github/workflows/release-zips.yml` | Match an edition to its successful VirtualBox test, create and publish a ZIP prerelease, and validate the reader’s public download. |
+| `collection/guide.py` | Write the printable, self-contained instructions for the chosen edition and exact disk filename. |
+| `collection/package.sh` | Package the untouched VDI, five accompanying files and test evidence. Check each extracted file and record the download checksums. |
+| `collection/publish.sh` | Publish the checked ZIP, guides and evidence to the intended GitHub release. Compare uploaded sizes and checksums with local files. |
+| `collection/audit.py` | Download the public archive without authentication and verify its parts, six members and extracted disk. |
+| `collection/inventory.sh`, `scripts/read_ufs_inventory.py` | Read package databases and native application bundle names from a separate raw copy of the UFS partition. Keep actual guest package reports when available. |
+| `scripts/power.py` | Ask the running guest to shut down through its terminal or desktop menu, and distinguish a genuine power-off from a synchronized kernel halt. |
+| `collection/refresh.py` | Authenticate and extract the original disk, associate the test results with its checksum and settings, and check both again before packaging. |
+| `collection/verify.sh` | Prepare VirtualBox, copy the disk into a temporary directory, run the two desktop checks and compare the original disk’s checksum with the test record. |
 | `scripts/build.py` | Fetch verified inputs, start a disposable build VM, and compare the exported VDI with the source disk. |
 | `scripts/host.sh`, `scripts/vbox-host.sh` | Prepare the Linux build runner and install the checksum-pinned VirtualBox verifier. |
 | `guest/install.sh` | Install NextBSD, Gershwin, MidnightBSD, or the RedBSD desktop from its distribution medium onto the second disk of a FreeBSD helper. |
@@ -31,8 +49,8 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 | `guest/display.sh`, `guest/repair.sh` | Bind the EFI framebuffer or BIOS VESA driver to VirtualBox’s PCI graphics slot and apply this setting to a newly converted, identity-checked archived disk. |
 | `guest/redbrand.sh`, `guest/red-background.sh` | Install RedBSD’s upstream loader graphics and use its wallpaper as the Xfce package’s default background. |
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
-| `scripts/verify.py` | Boot an extracted disk under VirtualBox, exercise its graphical session, and capture evidence. |
-| `scripts/archive.sh`, `scripts/publish.sh` | Compress the checked disk, verify the extracted bytes, and publish measured release assets. |
+| `scripts/verify.py` | Start the disposable disk twice with the published settings, check the desktop, and record screenshots, software information and how each session ended. |
+| `scripts/archive.sh` | Pass the new, untested disk and checksums from the build job to the test job in a temporary 7-Zip archive. |
 
 ## Change history
 
@@ -70,13 +88,12 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **Published DragonFly BSD 6.4.2 with Xfce.** The 1,494,161,091-byte archive from build 46503348479 passed two disk-only BIOS boots in VirtualBox. The operating Xfce terminal wrote and recovered a file in the HAMMER2 home directory. Linked the public archive, screenshot, boot record, and checksums in README.
 - **Published MidnightBSD and completed the five-edition set.** The native MidnightBSD 4.0.9 desktop from build 46502614088 opened Xfce twice without optical media, ran a graphical terminal on each boot, and retained a file across the restart. Its 1,372,849,603-byte archive, screenshot, boot record, and SHA-256 manifests complete the download table. All five editions passed in VirtualBox 7.2.22. The public main branch retains the single-sentence README and the Unlicense.
 
-## December 11, 2026 — Test the existing disks before packaging them
+- **December 11, 2026. Preserve the existing disks.** Adopted the current maintenance directive and the shared documentation conventions of the three BSD repositories. Recorded the five original archives and their settings, and added a workflow that tests copies without reinstalling any guest. The verifier measures the disk before startup and reports whether the guest responded to the power button. It distinguishes a complete package report from a description of the installation source.
 
-Use the original release files and verify their SHA-256 checksums. Test only a disposable copy with the settings readers will enter in VirtualBox. Keep the results and the unchanged disk's SHA-256 checksum together so a different disk cannot inherit the report.
+The `collection/audit.py` script downloads every published ZIP part without signing in. It checks all six filenames, the download checksums, both copies of the guide and image information, and the extracted disk against its recorded SHA-256. The ZIP release workflow must pass this public download check.
 
-- `.github/workflows/repackage.yml` runs the requested checks on development.
-- `collection/editions.json` lists the original download, checksums and hardware settings for each desktop.
-- `collection/refresh.py` authenticates the download and compares the disk before and after the test.
-- `collection/verify.sh` selects the appropriate VirtualBox checks, runs them and checks the results.
+The workflow in `.github/workflows/release-zips.yml` packages a disk from a successful VirtualBox run, checks the staged files, publishes a development prerelease, and downloads it again. The installed system stays unchanged.
+- **December 11, 2026. Package and document the collection consistently.** Adopted the ZIP format, six archive members, public checksum checks, and standard release evidence for all five editions. The same packaging and publication scripts serve new installations and existing disks. A publication retry must match the test record to the disk’s SHA-256. A build command must begin a commit message so that documenting an example in a commit does not accidentally reinstall the guest. The updated README groups memory and processors together and separates creating, configuring, starting and signing in. The new technical sections explain the distinctive steps for the MidnightBSD packages, both copies of Workspace, DragonFly’s HAMMER2 disk and RedBSD’s graphics.
+- **December 11, 2026. Verify what was installed and how the session ends.** The first test of the existing disks reached all five desktops twice. DragonFly honored the virtual power button. The other four needed the tester to switch off the disposable copy. The new test requests shutdown from inside the guest, waits for power-off or an observed clean halt, and treats a timeout as a failure. The supplementary read-only inventory found 23 native packages and 29 application bundles on the released NextBSD Desktop disk. The installation source and its checksum remain distinguishable from a measured list of software.
 
-Use the actual desktop shutdown command on the second boot, including Workspace’s Shut Down menu. `scripts/power.py` selects the guest menu or runs the guest shutdown command and checks the resulting power state. The updated verifier can obtain the actual package inventory through a temporary NAT forwarding rule. The original disk is never opened for writing.
+- **December 11, 2026. ZIP packages and public verification.** Replaced independent release formats with the collection’s six-file ZIP. Small downloads are one ZIP. Larger downloads have numbered parts followed by the ZIP file readers open. The release includes the printable guide, image information, checksums, screenshots and desktop test results. The public download check retrieves every part without signing in and confirms the disk identity. No installed system changes as part of this operation.

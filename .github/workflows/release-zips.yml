@@ -1,0 +1,103 @@
+name: Package verified desktop downloads as ZIP
+on:
+  push:
+    branches: [development]
+  workflow_dispatch:
+    inputs:
+      editions:
+        description: Edition names separated by commas, or all
+        type: string
+        required: true
+      check_run:
+        description: Run number of the successful VirtualBox checks
+        type: string
+        required: true
+permissions:
+  contents: read
+  actions: read
+jobs:
+  select:
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[package ZIP '))
+    runs-on: ubuntu-24.04
+    outputs:
+      editions: ${{ steps.list.outputs.editions }}
+      check_run: ${{ steps.list.outputs.check_run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: list
+        name: Select the edition and its VirtualBox test
+        env:
+          REQUEST: ${{ inputs.editions }}
+          CHECK_RUN: ${{ inputs.check_run }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          editions = json.loads(Path("collection/editions.json").read_text())
+          requested, proof = os.environ["REQUEST"], os.environ["CHECK_RUN"]
+          if not requested:
+              requested, proof = re.search(r"\[package ZIP ([a-z,]+) ([0-9]+)\]", os.environ["MESSAGE"]).groups()
+          selected = list(editions) if requested == "all" else requested.split(",")
+          if not set(selected) <= editions.keys() or not proof.isdecimal() or len(set(selected)) != len(selected):
+              raise SystemExit("Supply valid edition names and a numeric test run.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as out:
+              print("editions=" + json.dumps(selected), file=out)
+              print("check_run=" + proof, file=out)
+          PY
+  package:
+    name: Make the ${{ matrix.edition }} download
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    permissions:
+      contents: write
+      actions: read
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.select.outputs.editions) }}
+    env:
+      EDITION: ${{ matrix.edition }}
+      CHECK_RUN: ${{ needs.select.outputs.check_run }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Confirm the source and result of the recorded desktop test
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECK_RUN" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name == $repo and
+              .head_branch == "development" and .path == ".github/workflows/repackage.yml" and
+              (.event == "push" or .event == "workflow_dispatch")'
+          for attempt in $(seq 1 90); do
+            result=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$CHECK_RUN/jobs?per_page=100" |
+              jq -r --arg name "Test $EDITION in VirtualBox" '[.jobs[] | select(.name == $name)][0] | .conclusion // .status // "queued"')
+            case "$result" in
+              success) break ;;
+              queued|in_progress|waiting|pending)
+                if (( attempt == 90 )); then echo "The test is still running."; exit 1; fi
+                sleep 20 ;;
+              *) echo "The desktop test ended with $result."; exit 1 ;;
+            esac
+          done
+      - uses: actions/download-artifact@v5
+        with:
+          name: verified-${{ matrix.edition }}
+          run-id: ${{ needs.select.outputs.check_run }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/proof
+      - name: Prepare the packaging tools
+        run: bash scripts/host.sh
+      - name: Make a ZIP from the unchanged, tested disk and verify its contents
+        run: python3 collection/refresh.py package "$EDITION"
+      - name: Verify the uploads and publish the development prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash collection/publish.sh "$EDITION" "$RUNNER_TEMP/release" "development-zip-$EDITION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+      - name: Download the public ZIP without signing in and compare the extracted disk
+        run: python3 collection/audit.py "$GITHUB_REPOSITORY" "development-zip-$EDITION-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" "$RUNNER_TEMP/proof"
