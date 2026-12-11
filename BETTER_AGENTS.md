@@ -125,6 +125,8 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 Keep all work on `development`. All five installed desktops opened on two separate starts. DragonFly, MidnightBSD and RedBSD also passed shutdown and the full anonymous ZIP download check. The remaining two disks are unchanged. Run 48843983042 exposed two problems in the tester. It selected a background folder in NextBSD and single-clicked a Gershwin Dock icon that requires a double-click. It also tried to initialize the VirtualBox interface twice. The revised test uses the visible System folder in NextBSD, waits for an actual Terminal window on both editions, and reuses the VirtualBox connection. The English instructions in both guides follow those controls. Both running filesystems reported that they were mounted. The shutdown result is still unknown. Test only these two editions, record what actually happens, then package their original disks and check the public downloads. Leave `main` unchanged.
 
+The next run uses saved revision `433109b457da`. Check Terminal and shutdown for NextBSD Desktop and Gershwin. No other edition needs a new guest test.
+
 | Task | Run |
 | --- | --- |
 | Original two-boot checks (all passed) | [48837051179](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48837051179) |
