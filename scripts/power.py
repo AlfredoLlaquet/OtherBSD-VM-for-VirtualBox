@@ -30,7 +30,7 @@ def workspace_shutdown(edition, machine, evidence, screenshot, state):
     from vboxapi import VirtualBoxManager
 
     manager = VirtualBoxManager()
-    session = manager.openMachineSession(manager.vbox.findMachine(machine))
+    session = manager.openMachineSession(manager.getVirtualBox().findMachine(machine))
 
     def click(x, y):
         # The SDK uses guest pixel coordinates starting at 1 for an absolute pointing device.
