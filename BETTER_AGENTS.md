@@ -128,6 +128,8 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 Three public Xfce ZIPs have passed independent verification. Both NextBSD editions passed two cold starts and two VirtualBox saves and resumes in run 48848230544. NextBSD Desktop opened Terminal.app after each resume. Gershwin’s clock advanced after resume, but post-resume keyboard and mouse response remains unverified. Its earlier cold-start test opened Terminal and ran a shell command. Neither guest demonstrated automatic power-off. The two guides recommend saving the running session and explain these limits. Package the unchanged NextBSD and Gershwin disks with test run 48848230544. After the anonymous public download checks, update the README and the independent record. No new guest installation or test is needed. Leave `main` unchanged.
 
+The next run uses saved revision `198892012138`. Package the two untouched NextBSD VDIs, download the public ZIPs and verify their contents and original checksums.
+
 | Task | Run |
 | --- | --- |
 | Original two-boot checks (all passed) | [48837051179](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48837051179) |
