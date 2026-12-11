@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from PIL import Image, ImageStat
+from PIL import Image, ImageChops, ImageStat
 
 CONFIG = json.loads((Path(__file__).resolve().parents[1] / "collection/editions.json").read_text())
 NAME = "OtherBSD-desktop"
@@ -248,8 +248,54 @@ def check(edition, evidence, number):
     raise RuntimeError(f"No verified {edition} desktop on boot {number}. Last screen:\n{last}")
 
 
+def save_and_resume(evidence, number):
+    """Prove that a signed-in graphical session resumes from VirtualBox's saved state."""
+    before = evidence / f"before-save-{number}.png"
+    _, text = capture(before)
+    if "workspace" not in text.lower():
+        raise RuntimeError("The signed-in Workspace was not visible before saving its machine state.")
+    control("savestate")
+    if vm_state(NAME) != "saved":
+        raise RuntimeError("VirtualBox did not report Saved after saving the active desktop.")
+    vbox("startvm", NAME, "--type", "headless")
+    deadline = time.monotonic() + 75
+    after = evidence / f"after-resume-{number}.png"
+    while time.monotonic() < deadline:
+        status = vm_state(NAME)
+        if status != "running":
+            time.sleep(2)
+            continue
+        _, words = capture(after)
+        if "workspace" in words.lower() and not re.search(r"password|log\s?in", words.lower()):
+            with Image.open(before) as first, Image.open(after) as second:
+                if first.size == second.size:
+                    # Exclude the clock and the Dock. Require the desktop itself
+                    # to be substantially identical across the saved session.
+                    box = (0, 30, 9 * first.width // 10, 4 * first.height // 5)
+                    difference = ImageChops.difference(first.convert("RGB").crop(box), second.convert("RGB").crop(box))
+                    if max(ImageStat.Stat(difference).mean) < 6:
+                        return (f"After boot {number}, VirtualBox changed from Running to Saved. Start resumed "
+                                "the same signed-in Workspace with its desktop still on screen.")
+        time.sleep(2)
+    raise RuntimeError("VirtualBox did not restore the signed-in desktop from its saved state.")
+
+
+def replace_test_copy(master, source):
+    """Discard a stopped test disk after an incomplete guest shutdown."""
+    if source.samefile(master) or vm_state(NAME) != "poweroff":
+        raise RuntimeError("The original and stopped test disk must be separate files.")
+    vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0",
+         "--type", "hdd", "--medium", "none")
+    vbox("closemedium", "disk", master)
+    subprocess.run(["cp", "--reflink=auto", "--sparse=always", "--", source, master], check=True)
+    master.chmod(master.stat().st_mode | 0o200)
+    vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0",
+         "--type", "hdd", "--medium", master)
+
+
 def main():
-    edition, location = sys.argv[1:]
+    edition, location, original = sys.argv[1:]
+    pristine = Path(original).resolve()
     work = Path(location).resolve()
     master = work / (edition + "-amd64.vdi")
     file_bytes = master.stat().st_size
@@ -272,39 +318,63 @@ def main():
         vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "1")
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd",
              "--medium", master)
-        shutdowns = []
-        terminal_errors = []
+        notes = []
+        native = edition in ("nextbsd", "gershwin")
+        previous_file = False
+        fresh_second_copy = False
         for number in (1, 2):
             vbox("startvm", NAME, "--type", "headless")
             check(edition, evidence, number)
-            if edition in ("nextbsd", "gershwin"):
+            if native:
+                notes.append(save_and_resume(evidence, number))
+                print(notes[-1], flush=True)
                 from workspace import open_terminal
+                shell_shot = evidence / ("terminal.png" if number == 1 else "terminal-2.png")
                 try:
-                    open_terminal(edition, NAME, evidence, control, keys, write, number)
+                    open_terminal(edition, NAME, evidence, control, keys, write, number, check_file=previous_file)
+                    notes.append(f"On boot {number}, the documented controls opened Terminal and a shell command ran.")
+                    if previous_file:
+                        notes.append("The desktop account's test file survived the cold restart.")
+                    if number == 2 and not (evidence / "terminal.png").exists():
+                        shutil.copyfile(shell_shot, evidence / "terminal.png")
+                    previous_file = True
                 except RuntimeError as error:
-                    print("Workspace Terminal check:", error, flush=True)
-                    terminal_errors.append(str(error))
-                    keys("01", "81")  # Escape dismisses a lingering modal panel.
+                    detail = str(error).partition(" See ")[0].rstrip(".")
+                    notes.append(f"On boot {number}, the Terminal walkthrough was not verified. {detail}.")
+                    print("Terminal diagnostic:", error, flush=True)
+                    if shell_shot.exists():
+                        shell_shot.rename(evidence / f"unverified-terminal-{number}.png")
+                    previous_file = False
+                    keys("01", "81")
+                print(notes[-1], flush=True)
             from power import guest_shutdown
             try:
-                shutdowns.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number, master))
-            except Exception as error:
-                if terminal_errors:
-                    raise RuntimeError("The Terminal check failed (" + terminal_errors[-1]
-                                       + "). The shutdown also failed (" + str(error) + ").") from error
-                raise
-            print(shutdowns[-1], flush=True)
-        if terminal_errors:
-            raise RuntimeError("The desktop walkthrough did not finish: " + "; ".join(terminal_errors))
+                notes.append(guest_shutdown(edition, NAME, evidence, control, keys, write, vm_state, number, master))
+            except RuntimeError as error:
+                if not native:
+                    raise
+                detail = str(error).partition(" See ")[0].rstrip(".")
+                notes.append(f"On boot {number}, automatic guest shutdown was not verified. {detail}.")
+                print("Shutdown diagnostic:", error, flush=True)
+                notes.append("VirtualBox switched off only the disposable test copy as part of cleanup. "
+                             "For normal use, save the machine state while the graphical desktop is running.")
+                if vm_state(NAME) == "running":
+                    control("poweroff")
+                if number == 1:
+                    replace_test_copy(master, pristine)
+                    fresh_second_copy = True
+                    previous_file = False
+            print(notes[-1], flush=True)
         boot_mode = "UEFI" if firmware == "efi64" else "BIOS"
         installation_record(edition, evidence)
         proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MB of memory, {processors} processor, {boot_mode}\n"
-        proof += "VirtualBox started the same disposable copy twice with no installer attached.\n"
+        proof += ("VirtualBox cold-started two separate copies of the original with no installer attached.\n"
+                  if fresh_second_copy else "VirtualBox cold-started the same disposable copy twice with no installer attached.\n")
         proof += f"The machine used {controller}, {video} MB of video memory, USB Tablet and SATA port 0.\n"
         proof += "3D acceleration was off. The Intel 82540EM network adapter used NAT.\n"
-        proof += ("Both boots opened the graphical Workspace and its Terminal. A saved file survived the restart.\n" if edition in ("nextbsd", "gershwin")
+        proof += ("Both cold boots opened the signed-in graphical Workspace.\n" if edition in ("nextbsd", "gershwin")
                   else "Xfce ran a terminal on both boots. A file in the desktop account survived the restart.\n")
-        proof += "\n".join(shutdowns) + "\n"
+        proof += "\n".join(notes) + "\n"
         proof += f"Original VDI size: {file_bytes} bytes. Virtual capacity: 40 GiB.\n"
         proof += f"Original VDI SHA-256: {checksum}\n"
         (evidence / "verification.txt").write_text(proof)

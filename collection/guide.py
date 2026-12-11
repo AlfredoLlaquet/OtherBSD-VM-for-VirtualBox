@@ -100,9 +100,11 @@ Sign in and change your password
 {TERMINALS[edition]}
 Type passwd and press Enter. If asked for the current password, press Enter. Type your new password twice as prompted. The terminal does not display the characters you type.
 
-Shut down your virtual machine
+Save your NextBSD session
 
-Save your work. Open the desktop menu at the top left and choose Shut Down. Wait until VirtualBox Manager shows Powered Off.
+Save your work and leave the desktop running. Close the virtual machine window. In the Close Virtual Machine dialog, select Save the machine state and click OK. Wait until VirtualBox Manager shows Saved. You can now turn off your computer.
+Next time, select the same machine in VirtualBox Manager and click Start. Your desktop and open programs resume. Keep your machine folder and its VDI together. VirtualBox saves the machine's memory separately from the VDI.
+The guest's own Shut Down command can leave the virtual machine running. A dark screen or a pause in console messages does not confirm that the guest has finished writing to disk.
 """)
     else:
         if edition in AUTOMATIC:

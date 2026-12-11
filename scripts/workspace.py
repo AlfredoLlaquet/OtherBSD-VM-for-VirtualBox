@@ -24,11 +24,12 @@ def pointer(machine):
 
     def click(x, y, count=1):
         event(x, y)
+        time.sleep(.16)
         for _ in range(count):
             event(x, y, 1)
-            time.sleep(.045)
+            time.sleep(.17 if count == 1 else .12)
             event(x, y)
-            time.sleep(.06)
+            time.sleep(.17 if count == 1 else .09)
 
     try:
         yield click, event
@@ -55,7 +56,7 @@ def terminal_window(words):
             or label(words, {"localhost", "ttyp", "ttys"}, (0, 30, 970, 600)))
 
 
-def open_terminal(edition, machine, directory, control, keyboard, write, number):
+def open_terminal(edition, machine, directory, control, keyboard, write, number, check_file=False):
     def screen(name):
         shot = directory / (name + ".png")
         control("screenshotpng", shot)
@@ -73,44 +74,56 @@ def open_terminal(edition, machine, directory, control, keyboard, write, number)
             time.sleep(2)
         raise RuntimeError("The expected control did not appear. See " + name + ".png.")
 
+    def activate(name, identify, action, attempts=4, seconds=3):
+        for _ in range(attempts):
+            if found := identify(screen(name)):
+                return found
+            action()
+            try:
+                return wait_for(name, identify, seconds)
+            except RuntimeError as error:
+                if not str(error).startswith("The expected control did not appear."):
+                    raise
+        raise RuntimeError("The expected control did not appear after repeated clicks. See " + name + ".png.")
+
     with pointer(machine) as (click, move):
         if edition == "gershwin":
-            # The Dock's tooltip identifies this tile. The upstream default is two clicks.
-            click(512, 737, 2)
-            move(920, 680)
+            def launch():
+                click(512, 737, 2)
+                move(920, 680)
+            activate("workspace-terminal-open", terminal_window, launch, attempts=2, seconds=18)
         else:
             file_item = wait_for("workspace-menu-file", lambda w: label(w, {"file"}, (0, 55, 80, 90)))
-            click(*file_item)
-            new_window = wait_for("workspace-new-window", lambda w: label(w, {"new"}, (231, 20, 350, 50)))
-            click(*new_window)
-            # Selecting New Window can leave the File submenu open. System is below
-            # that menu in the File Viewer sidebar. Read its location under Domains.
-            system = wait_for("workspace-domains", system_sidebar)
-            click(*system)
-            time.sleep(1)
+            new_window = activate("workspace-new-window", lambda w: label(w, {"new"}, (231, 20, 350, 50)),
+                                  lambda: click(*file_item))
+            system = activate("workspace-domains", system_sidebar, lambda: click(*new_window))
             def applications_folder(words):
-                return label(words, {"applications", "pplications", "plications"}, (437, 120, 690, 480))
-            applications = wait_for("workspace-system-folder", applications_folder)
-            click(*applications, 2)
-            time.sleep(1)
-            # Scope the check to the file list. Its first rows contain the built-in
-            # Bluetooth and Displays apps, unlike an empty Applications folder at home.
-            wait_for("workspace-applications", lambda w: label(w, {"bluetooth", "bluetoothapp", "displays",
-                     "displaysapp", "keyboard", "keyboardapp"}, (438, 125, 690, 625)))
+                # The actual system folder contains Applications and Library only.
+                # A matching word in the admin account's home directory is insufficient.
+                wrong_home = any(w.endswith(("esktop", "ownloads", "ocuments", "usic", "ideos"))
+                                 for w, x, y in words if 437 <= x <= 690 and 125 <= y <= 625)
+                apps = label(words, {"applications", "pplications", "plications"}, (437, 120, 690, 480))
+                library = label(words, {"library", "ibrary"}, (437, 120, 690, 480))
+                return apps if library and not wrong_home else None
+            apps = activate("workspace-system-folder", applications_folder, lambda: click(*system))
+            known_apps = lambda w: label(w, {"bluetooth", "bluetoothapp", "displays", "displaysapp",
+                                              "keyboard", "keyboardapp"}, (438, 125, 690, 625))
+            activate("workspace-applications", known_apps, lambda: click(*apps, 2))
             for attempt in range(10):
                 items = screen("workspace-applications-list")
                 terminal = label(items, {"terminal", "terminalapp"}, (437, 125, 690, 625))
                 if terminal:
-                    click(*terminal, 2)
-                    move(920, 680)
+                    def launch():
+                        click(*terminal, 2)
+                        move(920, 680)
+                    activate("workspace-terminal-open", terminal_window, launch, attempts=2, seconds=16)
                     break
                 move(640, 500, wheel=3)
                 time.sleep(.5)
             else:
                 raise RuntimeError("Terminal did not appear in the system Applications list.")
-        wait_for("workspace-terminal-open", terminal_window, seconds=40)
         # A split command makes the marker appear only in shell output, never in the input.
-        condition = "touch ~/.otherbsd-test" if number == 1 else "test -f ~/.otherbsd-test"
+        condition = "test -f ~/.otherbsd-test" if check_file else "touch ~/.otherbsd-test"
         write("clear")
         write(condition + " && sync && printf 'WORK%s\\n' DESK")
         def shell_result(words):

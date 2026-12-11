@@ -137,14 +137,13 @@ Open **Applications** in the upper left corner to find your programs. Double-cli
 
 ## Shut down your virtual machine
 
-Save your work. Use the shutdown command inside the virtual machine.
+Save your work before you close the virtual machine window.
 
-| Edition | How to shut down |
+| Edition | How to finish your session |
 | --- | --- |
 | MidnightBSD and RedBSD | Use the terminal instructions below. They let VirtualBox finish turning off the machine. |
 | DragonFly BSD | Open **Applications → Log Out** and select **Shut Down**. |
-| NextBSD Desktop | Click **Shut Down** in the **Workspace** menu. |
-| NextBSD with Gershwin | Open the **⌘** menu in the upper left corner and choose **Shut Down**. |
+| Both NextBSD editions | Save the running desktop in VirtualBox, as described below. |
 
 On **MidnightBSD** and **RedBSD**, press **Alt+F2**, type `xterm` and press **Enter**. In the terminal, type `su -`, press **Enter**, then enter the administrator password you set. If you have not changed that password, use `CheckOut_TheCrumbs.org`. Nothing appears while you type the password. Press **Enter**. Type the following line and press **Enter**.
 
@@ -154,7 +153,11 @@ On **MidnightBSD** and **RedBSD**, press **Alt+F2**, type `xterm` and press **En
 
 The first command selects a power-off method that works in VirtualBox. The setting lasts until you turn off the guest, so use the same line next time. The second command shuts down the operating system.
 
-For every edition, confirm the shutdown if prompted. Wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
+On **MidnightBSD**, **RedBSD** and **DragonFly BSD**, wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
+
+**Save your session on either NextBSD edition.** Leave the desktop running and close the virtual machine window. In the **Close Virtual Machine** dialog, select **Save the machine state** and click **OK**. Wait until VirtualBox Manager shows **Saved**. You can now turn off your computer. Next time, select the same machine and click **Start** to return to the desktop you left open. Keep the VirtualBox machine folder and its VDI together. VirtualBox stores the saved memory separately from the VDI.
+
+The guest’s own **Shut Down** command can leave the virtual machine running. A dark screen or a pause in the console messages does not confirm that the guest has finished writing to disk.
 
 ## Troubleshooting
 
@@ -230,12 +233,14 @@ The [wallpaper script](guest/red-background.sh) preserves the original Xfce artw
 
 ### What VirtualBox actually tests
 
-The [test script](collection/verify.sh) copies the extracted disk to a temporary directory. It records the copy’s SHA-256 before VirtualBox opens it. The [verifier](scripts/verify.py) creates a machine with one disk on SATA port 0, no installation media and the settings in [the edition list](collection/editions.json). It starts the same copy twice.
+The [test script](collection/verify.sh) copies the extracted disk to a temporary directory. It records the copy’s SHA-256 before VirtualBox opens it. The [verifier](scripts/verify.py) creates a machine with one disk on SATA port 0, no installation media and the settings in [the edition list](collection/editions.json). It starts each edition twice and records whether the second boot used the same copy or a fresh copy of the original.
 
 - **On the three Xfce desktops**, VirtualBox sends **Alt+F2**, starts `xterm` and types a command. The command checks for a graphical display and a running Xfce panel. On the first boot it creates a file in the home directory and asks the system to write pending changes to disk. On the second boot it looks for that file. Only a successful command turns the terminal purple on the first boot or green on the second. The color gives the verifier a reliable answer even when its text reader misinterprets a bitmap font.
-- **On the two NextBSD desktops**, the verifier reads the screen and looks for Workspace and a second recognizable menu or desktop item. A prompt asking for a password cannot pass that check. The test establishes that Workspace opened twice. It does not exercise a terminal or create a test file.
+- **On the two NextBSD desktops**, the verifier reads the screen and looks for Workspace and a second recognizable menu or desktop item. A sign-in prompt cannot pass. It then asks VirtualBox to save the running machine, checks for **Saved**, resumes the machine and compares the visible desktop with the screen before the save. The [desktop walkthrough](scripts/workspace.py) also tries the reader’s route to Terminal. The report records whether a shell command ran and whether a file survived a cold restart. Only a successful terminal check supplies a screenshot for the release.
 
-After each check, the [shutdown test](scripts/power.py) asks the guest to turn itself off. On Xfce it opens a terminal, signs in as the administrator and runs `shutdown -p now`. MidnightBSD and RedBSD first set `hw.efi.poweroff=0`. In their earlier tests the kernel synced the disks and detached USB devices but kept VirtualBox running. Both virtual machines powered off on both boots when the test selected the alternate method. On either NextBSD desktop it uses the USB Tablet to click **Shut Down** on the guest’s own menu. If the guest stays on, the tester reads the screen. A message that the kernel halted after syncing the disks permits VirtualBox to switch off the halted machine. A timeout alone cannot pass the test. The disk you download has never received the verifier’s keystrokes.
+After each desktop check, the [shutdown test](scripts/power.py) asks the guest to turn itself off. On Xfce it opens a terminal, signs in as the administrator and runs `shutdown -p now`. MidnightBSD and RedBSD first set `hw.efi.poweroff=0`. Both powered off on both boots with that setting.
+
+On either NextBSD edition, the test uses the USB Tablet to select **Shut Down** in the desktop menu. If VirtualBox stays on, the tester looks for evidence of a complete halt. For example, it can read the UFS partition’s primary superblock without mounting it. After the guest reports that its services stopped and it requested a kernel halt, a change from mounted to clean confirms that UFS finished its writes. The report distinguishes that result from a guest that powered itself off. If the shutdown remains unverified, the tester discards the disposable copy and uses a fresh one for the next cold boot. The reader’s disk receives none of these keystrokes.
 
 ### Finding the software on a powered-off disk
 
@@ -255,7 +260,7 @@ Each ZIP contains the installed disk, its own `START-HERE.txt` guide, `IMAGE-INF
 | `PACKAGES.txt` | The installed package names and versions, with the source of the inventory. On the NextBSD editions it also lists the native application bundles found on disk. Any incomplete inventory is identified as such. |
 | `verification.txt` | The machine settings, results of both boots and SHA-256 checksum of the disk before the test. |
 | `desktop.png` | The desktop as it appeared in VirtualBox. |
-| `terminal.png` | The result of the terminal check on the three Xfce editions. |
+| `terminal.png`, when present | A shell command ran in the graphical desktop. The release includes the screenshot only when the check succeeded. |
 | `before-login.png`, when present | The sign-in screen the verifier encountered. |
 
 Download `SHA256SUMS-downloads.txt` into the folder containing the ZIP file. Check every part listed there. After extraction, use `SHA256SUMS` to check the disk. **Check the disk before attaching it to VirtualBox.** Opening the disk can change its header. Starting the guest changes the contents of the disk.

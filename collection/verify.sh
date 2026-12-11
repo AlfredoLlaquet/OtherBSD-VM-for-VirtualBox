@@ -23,7 +23,7 @@ mkdir -p "$evidence"
 ln -s -- "$evidence" "$work/evidence"
 cp --reflink=auto --sparse=always -- "$disk" "$work/$edition-amd64.vdi"
 chmod u+w "$work/$edition-amd64.vdi"
-if ! /usr/bin/python3 -u scripts/verify.py "$edition" "$work"; then
+if ! /usr/bin/python3 -u scripts/verify.py "$edition" "$work" "$disk"; then
   if [[ $edition == dragonfly ]]; then
     /usr/bin/python3 -u scripts/dragonfly-diagnostics.py "$work"
   fi

@@ -75,6 +75,10 @@ def workspace_shutdown(edition, machine, evidence, screenshot, state):
                 # The actual button is below the dialog's explanatory text.
                 click(*max(choices, key=lambda point: point[1]))
                 return
+            if not cancel and any(w == "restart" for w, _, _ in words):
+                # The menu item can be highlighted after a missed click. Retry
+                # only while the original menu remains on the screen.
+                click(*buttons[0])
             print(f"Waiting for the {edition} shutdown dialog ({attempt + 1}).", flush=True)
             time.sleep(2)
         raise RuntimeError(f"No shutdown button in the {edition} confirmation dialog.")
