@@ -1,0 +1,67 @@
+{
+  "midnightbsd": {
+    "name": "MidnightBSD 4.0.9 with Xfce",
+    "memory": 4096,
+    "processors": 1,
+    "efi": true,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-midnightbsd-46502614088",
+    "parts": {
+      "midnightbsd-amd64.7z.001": "ed266102859066da726e35a14383abdcfa10c5e17d1a03d4a80c631480134e94"
+    }
+  },
+  "nextbsd": {
+    "name": "NextBSD 27.0.0 Desktop Preview",
+    "memory": 6144,
+    "processors": 1,
+    "efi": true,
+    "graphics": "VBoxVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-nextbsd-46478517220",
+    "parts": {
+      "nextbsd-amd64.7z.001": "d8b61fa10f8bdcfc4e1089b5d9d897f706d7444aac475b8cfe8baacc6ac8ab55"
+    }
+  },
+  "gershwin": {
+    "name": "NextBSD with Gershwin Desktop",
+    "memory": 6144,
+    "processors": 1,
+    "efi": true,
+    "graphics": "VBoxVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-gershwin-46478517220",
+    "parts": {
+      "gershwin-amd64.7z.001": "f8d00797e060002a527fbc791ac737adb81101db785e547144dfac41b09f1f5f"
+    }
+  },
+  "dragonfly": {
+    "name": "DragonFly BSD 6.4.2 with Xfce",
+    "memory": 4096,
+    "processors": 1,
+    "efi": false,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-dragonfly-46503348479",
+    "parts": {
+      "dragonfly-amd64.7z.001": "926133b7ff6afb158a57aca245d7ec3b6dbce66222058489c11bc1b32a0a1ec4"
+    }
+  },
+  "redbsd": {
+    "name": "RedBSD Nightwatch with Xfce",
+    "memory": 4096,
+    "processors": 1,
+    "efi": true,
+    "graphics": "VMSVGA",
+    "video": 128,
+    "os": "FreeBSD",
+    "original": "development-redbsd-46492262038",
+    "parts": {
+      "redbsd-amd64.7z.001": "92c32eeedcac9bb44a6005726e9231c5715a232162014482f171fff5d6a9c93d"
+    }
+  }
+}

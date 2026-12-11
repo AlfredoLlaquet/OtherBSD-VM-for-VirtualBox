@@ -1,19 +1,18 @@
 """Exercise an installed VDI without attaching installer media."""
+import hashlib
+import json
 import os
 from pathlib import Path
 import re
 import shutil
+import socket
 import subprocess
 import sys
 import time
 
 from PIL import Image, ImageStat
 
-CONFIG = {
-    "nextbsd": ("efi64", 6144), "gershwin": ("efi64", 6144),
-    "midnightbsd": ("efi64", 4096), "redbsd": ("efi64", 4096),
-    "dragonfly": ("bios", 4096),
-}
+CONFIG = json.loads((Path(__file__).resolve().parents[1] / "collection/editions.json").read_text())
 NAME = "OtherBSD-desktop"
 
 
@@ -70,6 +69,61 @@ def capture(path):
     raise RuntimeError("VirtualBox framebuffer unavailable")
 
 
+def package_list(edition, evidence):
+    """Ask the running Xfce session for the names and versions on this copy."""
+    query = "mport list" if edition == "midnightbsd" else "/usr/local/sbin/pkg query '%n-%v'"
+    # The listener exists only on the runner's loopback interface. VirtualBox
+    # maps 10.0.2.2 to that interface when its default NAT policy allows it.
+    with socket.socket() as listener:
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        listener.settimeout(8)
+        port = listener.getsockname()[1]
+        write(f"({query} && echo END-OF-PACKAGES) | nc -w 3 10.0.2.2 {port}")
+        try:
+            channel, _ = listener.accept()
+            with channel, channel.makefile("rb") as stream:
+                channel.settimeout(8)
+                lines = []
+                for _ in range(20000):
+                    raw = stream.readline(2048)
+                    if not raw:
+                        break
+                    if raw == b"END-OF-PACKAGES\n":
+                        if any("xterm" in value for value in lines):
+                            (evidence / "PACKAGES.txt").write_text(
+                                f"Installed software reported by {query} on the test disk\n\n"
+                                + "\n".join(sorted(lines)) + "\n")
+                        break
+                    lines.append(raw.decode("utf-8", errors="replace").strip())
+        except OSError as error:
+            print("No package report arrived from the guest:", error, flush=True)
+
+
+def installation_record(edition, evidence):
+    """Identify exactly what the installer requested when no catalog was read."""
+    from build import MEDIA
+
+    packages = evidence / "PACKAGES.txt"
+    if packages.is_file():
+        return
+    selected = {
+        "midnightbsd": "ca_root_nss, midnightbsd-desktop, mlogind, xterm",
+        "redbsd": "xorg, xfce, xfce4-terminal, xterm, sddm, xf86-video-scfb",
+        "dragonfly": "xorg, xfce, xfce4-terminal, xterm, slim, xf86-input-libinput, xf86-input-evdev",
+    }
+    digest, sources = MEDIA[edition]
+    if edition in selected:
+        summary = ("The installer requested the following packages.\n" + selected[edition]
+                   + "\nThe test could not retrieve a complete list of installed dependencies.\n")
+    else:
+        summary = ("The installer copied the complete root filesystem from rootfs.uzip on the disc below.\n"
+                   "The distribution supplies Workspace and its applications together.\n"
+                   "No additional desktop packages were installed. This record identifies the source\n"
+                   "of the complete desktop without listing its individual application bundles.\n")
+    packages.write_text(summary + "\nInstallation medium\n" + sources[0] + "\nSHA-256: " + digest + "\n")
+
+
 def check(edition, evidence, number):
     shot = evidence / f"boot-{number}.png"
     deadline = time.monotonic() + 360
@@ -96,8 +150,8 @@ def check(edition, evidence, number):
                     shutil.copyfile(shot, evidence / "desktop.png")
                 return words
             if attempts < 4:
-                if number == 1 and attempts == 0:
-                    shutil.copyfile(shot, evidence / "greeter.png")
+                if number == 1 and re.search(r"password|log\s?in|sign\s?in", text):
+                    shutil.copyfile(shot, evidence / "before-login.png")
                 if attempts % 2:
                     write("admin")
                 enter()
@@ -113,6 +167,8 @@ def check(edition, evidence, number):
                 time.sleep(7)
                 continue
             if not signed_in and re.search(r'password|user.?name|sign in|log in', words, re.I):
+                if number == 1:
+                    shutil.copyfile(shot, evidence / "before-login.png")
                 if re.search(r'password', words, re.I) and "desktop" in words.lower():
                     write("OpenSesame")
                 else:
@@ -135,13 +191,15 @@ def check(edition, evidence, number):
             write(f'test -n "$DISPLAY" && pgrep -x xfce4-panel >/dev/null && {condition} && sync'
                   + f" && printf '\\033]11;#{color}\\007' && echo DESK" + '"TOP"' + marker[7:])
             time.sleep(2)
-            terminal = evidence / f"terminal-{number}.png"
+            terminal = evidence / ("terminal.png" if number == 1 else "terminal-2.png")
             _, result = capture(terminal)
             with Image.open(terminal) as screenshot:
                 target_color = tuple(bytes.fromhex(color))
                 color_count = screenshot.convert("RGB").getcolors(screenshot.width * screenshot.height)
                 changed_terminal = any(value == target_color and count >= 10000 for count, value in color_count)
             if changed_terminal or any(re.sub(r"\s+", "", line).upper() == marker for line in result.splitlines()):
+                if number == 1:
+                    package_list(edition, evidence)
                 write("exit")
                 time.sleep(2)
                 if number == 1 or edition == "redbsd":
@@ -190,42 +248,53 @@ def main():
     work = Path(location).resolve()
     master = work / (edition + "-amd64.vdi")
     file_bytes = master.stat().st_size
-    checksum = (work / "archive" / "VDI.sha256").read_text().split()[0]
+    with master.open("rb") as stream:
+        checksum = hashlib.file_digest(stream, "sha256").hexdigest()
     evidence = work / "evidence"
-    evidence.mkdir()
+    evidence.mkdir(exist_ok=True)
     os.environ["VBOX_USER_HOME"] = str(work / "vbox-profile")
-    firmware, ram = CONFIG[edition]
-    graphics = "vboxvga" if edition in ("nextbsd", "gershwin") else "vmsvga"
-    # The archive is the independent master. VirtualBox opens only its disposable extraction.
+    settings = CONFIG[edition]
+    firmware = "efi64" if settings["efi"] else "bios"
+    ram, controller = settings["memory"], settings["graphics"]
+    processors, video = settings["processors"], settings["video"]
+    # collection/verify.sh has already copied the disk into this temporary directory.
     vbox("createvm", "--name", NAME, "--ostype", "FreeBSD_64", "--basefolder", work / "machines", "--register")
     try:
-        vbox("modifyvm", NAME, "--cpus", "1", "--memory", ram, "--ioapic", "on", "--firmware", firmware,
-             "--graphicscontroller", graphics, "--vram", "128", "--accelerate-3d", "off", "--usb-ohci", "on",
+        vbox("modifyvm", NAME, "--cpus", processors, "--memory", ram, "--ioapic", "on", "--firmware", firmware,
+             "--graphicscontroller", controller.lower(), "--vram", video, "--accelerate-3d", "off", "--usb-ohci", "on",
              "--mouse", "usbtablet", "--nic1", "nat", "--nictype1", "82540EM", "--cableconnected1", "on",
              "--boot1", "disk", "--boot2", "none", "--boot3", "none", "--boot4", "none")
         vbox("storagectl", NAME, "--name", "SATA", "--add", "sata", "--controller", "IntelAhci", "--portcount", "1")
         vbox("storageattach", NAME, "--storagectl", "SATA", "--port", "0", "--device", "0", "--type", "hdd",
              "--medium", master)
-        observations = []
+        shutdowns = []
         for number in (1, 2):
             vbox("startvm", NAME, "--type", "headless")
-            observations.append(check(edition, evidence, number))
+            check(edition, evidence, number)
             control("acpipowerbutton")
             for _ in range(18):
                 time.sleep(2)
                 if vm_state(NAME) == "poweroff":
+                    shutdowns.append(f"Boot {number} ended when the guest responded to the power button.")
                     break
             else:
+                shutdowns.append(f"After boot {number}, VirtualBox powered off the disposable copy after waiting 36 seconds.")
                 vbox("controlvm", NAME, "poweroff", quiet=True)
                 if vm_state(NAME) != "poweroff":
                     raise RuntimeError("VirtualBox could not power off the verified session")
-        proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MiB · 1 vCPU · {firmware}\n"
-        proof += f"Two disk-only boots. {graphics.upper()}, 128 MiB VRAM, 3D off, USB Tablet, SATA/AHCI port 0, Intel 82540EM NAT.\n"
+        boot_mode = "UEFI" if firmware == "efi64" else "BIOS"
+        installation_record(edition, evidence)
+        proof = f"VirtualBox {vbox('--version').strip()} · {edition} · {ram} MB of memory, {processors} processor, {boot_mode}\n"
+        proof += "VirtualBox started the same disposable copy twice with no installer attached.\n"
+        proof += f"The machine used {controller}, {video} MB of video memory, USB Tablet and SATA port 0.\n"
+        proof += "3D acceleration was off. The Intel 82540EM network adapter used NAT.\n"
         proof += ("Both boots opened the graphical Workspace.\n" if edition in ("nextbsd", "gershwin")
                   else "Xfce ran a terminal on both boots. A file in the desktop account survived the restart.\n")
+        proof += "\n".join(shutdowns) + "\n"
         proof += f"Original VDI size: {file_bytes} bytes. Virtual capacity: 40 GiB.\n"
         proof += f"Original VDI SHA-256: {checksum}\n"
         (evidence / "verification.txt").write_text(proof)
+        print(proof, flush=True)
     finally:
         vbox("controlvm", NAME, "poweroff", quiet=True)
         for path in (work / "machines" / NAME / "Logs").glob("VBox.log*"):

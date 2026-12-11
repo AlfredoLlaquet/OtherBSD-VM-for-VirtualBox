@@ -1,4 +1,4 @@
-In this file, the assistant must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
+In this file, the agents must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
 
 # Maintaining OtherBSD desktops for VirtualBox
 
@@ -69,3 +69,12 @@ Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verb
 - **VirtualBox power-state transitions.** The DragonFly terminal passed its first check, and VirtualBox briefly rejected a shared console lock as it powered off. Retry the read until the hypervisor reports a valid machine state, then begin the next boot. Apply the same state reader to native provisioning and inspection.
 - **Published DragonFly BSD 6.4.2 with Xfce.** The 1,494,161,091-byte archive from build 46503348479 passed two disk-only BIOS boots in VirtualBox. The operating Xfce terminal wrote and recovered a file in the HAMMER2 home directory. Linked the public archive, screenshot, boot record, and checksums in README.
 - **Published MidnightBSD and completed the five-edition set.** The native MidnightBSD 4.0.9 desktop from build 46502614088 opened Xfce twice without optical media, ran a graphical terminal on each boot, and retained a file across the restart. Its 1,372,849,603-byte archive, screenshot, boot record, and SHA-256 manifests complete the download table. All five editions passed in VirtualBox 7.2.22. The public main branch retains the single-sentence README and the Unlicense.
+
+## December 11, 2026 — Test the existing disks before packaging them
+
+Use the original release files and verify their SHA-256 checksums. Test only a disposable copy with the settings readers will enter in VirtualBox. Keep the results and the unchanged disk's SHA-256 checksum together so a different disk cannot inherit the report.
+
+- `.github/workflows/repackage.yml` runs the requested checks on development.
+- `collection/editions.json` lists the original download, checksums and hardware settings for each desktop.
+- `collection/refresh.py` authenticates the download and compares the disk before and after the test.
+- `collection/verify.sh` selects the appropriate VirtualBox checks, runs them and checks the results.

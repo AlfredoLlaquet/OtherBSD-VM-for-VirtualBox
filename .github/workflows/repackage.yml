@@ -1,0 +1,93 @@
+name: Verify the installed disks
+on:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/repackage.yml
+      - collection/**
+      - editions/**
+      - scripts/**
+      - verify_desktop.py
+  workflow_dispatch:
+    inputs:
+      edition:
+        description: Desktop to verify
+        type: choice
+        options: [all, midnightbsd, nextbsd, gershwin, dragonfly, redbsd]
+        default: all
+permissions:
+  contents: read
+
+jobs:
+  select:
+    if: github.ref == 'refs/heads/development' && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[check disks '))
+    runs-on: ubuntu-24.04
+    outputs:
+      editions: ${{ steps.list.outputs.editions }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - id: list
+        name: Select the requested editions
+        env:
+          REQUEST: ${{ inputs.edition }}
+          MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          editions = json.loads(Path("collection/editions.json").read_text())
+          requested = os.environ["REQUEST"] or re.search(r"\[check disks ([a-z,]+)\]", os.environ["MESSAGE"])[1]
+          choices = list(editions) if requested == "all" else requested.split(",")
+          if not set(choices) <= editions.keys() or len(set(choices)) != len(choices):
+              raise SystemExit("Check the edition names in collection/editions.json.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              print("editions=" + json.dumps(choices), file=output)
+          PY
+
+  verify:
+    name: Test ${{ matrix.edition }} in VirtualBox
+    needs: select
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ${{ fromJSON(needs.select.outputs.editions) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Prepare the test computer
+        run: bash scripts/host.sh
+      - name: Authenticate the original archive and test a copy of the installed disk
+        env:
+          COLLECTION_HOST_READY: '1'
+          EDITION: ${{ matrix.edition }}
+        run: python3 collection/refresh.py check "$EDITION"
+      - name: Save the results and the identity of the tested disk
+        uses: actions/upload-artifact@v7
+        with:
+          name: verified-${{ matrix.edition }}
+          path: |
+            ${{ runner.temp }}/proof/disk.json
+            ${{ runner.temp }}/proof/verification.txt
+            ${{ runner.temp }}/proof/PACKAGES.txt
+            ${{ runner.temp }}/proof/desktop.png
+            ${{ runner.temp }}/proof/before-login.png
+            ${{ runner.temp }}/proof/terminal.png
+          if-no-files-found: error
+          retention-days: 30
+          overwrite: true
+      - name: Keep failed boot diagnostics
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: diagnostics-${{ matrix.edition }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/proof/*.png
+            ${{ runner.temp }}/proof/*.log
+            ${{ runner.temp }}/proof/verification.txt
+          if-no-files-found: ignore
+          retention-days: 3
