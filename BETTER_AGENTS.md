@@ -1,8 +1,17 @@
-In this file, the agents must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires.
+In this file, the agents must maintain the change history, record the decisions made, keep an up-to-date map of all repository files explaining their purpose, explain the directives to be followed, and document how new decisions translate into new or updated directives and files. This documentation file can grow as much as convenience requires. At the same time, information about old decisions, functionalities, or actions that are no longer applicable and whose interest has become only historic may be erased.
 
 # Maintaining OtherBSD desktops for VirtualBox
 
-Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verbatim. Record each change here and update the file map in the same commit. The public holding page lives on `main`. Build, test, and document the editions on `development`. Commit the documentation and recipes here. Publish new downloads as separate GitHub prereleases for testing. Leave the downloads that readers reach from `main` intact until Alfredo requests promotion.
+Keep the one-sentence instruction in `AGENTS.md` and this opening paragraph verbatim. Record each change here and update the file map in the same commit. Keep each existing public download available while testing its replacement. Use a separate prerelease to verify new ZIP files before publication.
+
+## Working rules for every change
+
+- Alfredo Llaquet-Alsina directs the project. ChatGPT implements the changes he authorizes. Treat upstream repositories as read-only. Never send a change, issue, pull request or message to an upstream project. Check the owner, repository, branch and current commit before writing.
+- Favor reliability, performance and predictable recovery. Choose the simplest design that meets the current requirements, even when it replaces an earlier approach. Follow a change through every affected script, workflow, test and guide. Check both the new behavior and the features that already work.
+- Write in plain American English, including messages, comments and commit descriptions. Give readers enough information to recognize success and recover from errors. Keep the public guide, linked table of contents, author credit, technical explanation and file map current. Review the finished writing separately after testing.
+- Ask for essential choices before starting a long operation. Show progress, explain warnings when they occur and summarize them afterward. Allow people to pause, resume or cancel where possible. Reuse verified results. Continue independent work when one item fails. Protect original data and never publish an unverified replacement.
+- Keep the code easy to find, test and change. Give each component one clear purpose. Avoid unnecessary layers and duplicate instructions. Use one agent unless Alfredo authorizes more. A coordinator checks everyone’s work and preserves it before starting unattended jobs.
+- Keep work on the designated working branch until Alfredo approves publication. Verify all releases before updating the public links there. Advance `main` only by fast-forward, then read both branch positions back from GitHub. Do not start a build for a change to the documentation alone.
 
 ## Before launching GitHub Actions
 
@@ -58,7 +67,6 @@ The coordinator must first collect every participant’s current changes, commit
 | `guest/xfce.sh` | Configure the everyday and administrator accounts and the installed Xfce session. |
 | `scripts/verify.py` | Start the disposable disk twice with the published settings, check the desktop, and record screenshots, software information and how each session ended. |
 | `scripts/archive.sh` | Pass the new, untested disk and checksums from the build job to the test job in a temporary 7-Zip archive. |
-| `.gitignore` | Keep Python caches, guest disks and release archives out of the repository. |
 | `collection/original-disks.json` | List the independently checked original VDI filenames and SHA-256 values used to identify release disks. |
 | `collection/update_readme.py` | Update the download table and screenshots from releases whose public download audit passed. |
 | `docs/virtualbox/choose-existing-disk.png`, `docs/virtualbox/disk-on-sata-port-0.png` | Show the actual disk selector and the SATA settings in VirtualBox Manager. |
@@ -101,7 +109,7 @@ The coordinator must first collect every participant’s current changes, commit
 - **DragonFly desktop after restart.** The first terminal check passed. The next cold boot reached SLiM, but its Xorg log showed that an old UNIX socket prevented the display server from listening. Use the native handbook’s tmpfs mount for /tmp and preserve the standard sticky permissions. Home directories and the persistence test file remain on HAMMER2.
 - **VirtualBox power-state transitions.** The DragonFly terminal passed its first check, and VirtualBox briefly rejected a shared console lock as it powered off. Retry the read until the hypervisor reports a valid machine state, then begin the next boot. Apply the same state reader to native provisioning and inspection.
 - **Published DragonFly BSD 6.4.2 with Xfce.** The 1,494,161,091-byte archive from build 46503348479 passed two disk-only BIOS boots in VirtualBox. The operating Xfce terminal wrote and recovered a file in the HAMMER2 home directory. Linked the public archive, screenshot, boot record, and checksums in README.
-- **Published MidnightBSD and completed the five-edition set.** The native MidnightBSD 4.0.9 desktop from build 46502614088 opened Xfce twice without optical media, ran a graphical terminal on each boot, and retained a file across the restart. Its 1,372,849,603-byte archive, screenshot, boot record, and SHA-256 manifests complete the download table. All five editions passed in VirtualBox 7.2.22. The public main branch retains the single-sentence README and the Unlicense.
+- **Published MidnightBSD and completed the five-edition set.** The native MidnightBSD 4.0.9 desktop from build 46502614088 opened Xfce twice without optical media, ran a graphical terminal on each boot, and retained a file across the restart. Its 1,372,849,603-byte archive, screenshot, boot record, and SHA-256 manifests complete the download table. All five editions passed in VirtualBox 7.2.22. At that point the public branch still contained the original announcement and the Unlicense.
 
 - **December 11, 2026. Preserve the existing disks.** Adopted the current maintenance directive and the shared documentation conventions of the three BSD repositories. Recorded the five original archives and their settings, and added a workflow that tests copies without reinstalling any guest. The verifier measures the disk before startup and reports whether the guest responded to the power button. It distinguishes a complete package report from a description of the installation source.
 
@@ -124,9 +132,9 @@ The workflow in `.github/workflows/release-zips.yml` packages a disk from a succ
 
 - **December 11, 2026. Preserve a safe way to finish a NextBSD session.** [The revised test](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48845955973) opened Gershwin Terminal by double-clicking its Dock tile and received the shell’s result. NextBSD’s single File click and both shutdown menu clicks did not register reliably. The tester now holds each click long enough for the guest and checks the visible menu before retrying. It separately tests two cold starts and VirtualBox’s Save and resume operations. An incomplete optional Terminal or shutdown check is reported without invalidating a working graphical disk. Only the test copy may be discarded, and the next cold boot starts from a fresh copy if the previous guest shutdown was unverified. The README and printable guides tell readers exactly how to save a still-running session and keep its machine folder together with the VDI.
 
-## December 11, 2026 — Recovery checkpoint for the desktop collection
+## Test results from December 11, 2026
 
-All changes and new download links are on `development`. All five public archives passed the anonymous download and independent extraction checks. Their virtual disks match the five original SHA-256 values. All five VirtualBox Manager setup walkthroughs passed. The three Xfce systems completed guest shutdown. Both NextBSD editions completed two cold starts and two saves and resumes. NextBSD Desktop opened Terminal.app after each resume. The Gershwin terminal screenshot comes from a verified cold start. After resuming Gershwin, its clock advanced, but keyboard and mouse input remains unverified. Automatic power-off on both NextBSD editions also remains unverified. The README and the two printable guides explain how to save the live desktop and what the tests established.
+All five trial archives passed the anonymous download and independent extraction checks. Their virtual disks match the five original SHA-256 values. All five VirtualBox Manager setup walkthroughs passed. The three Xfce systems completed guest shutdown. Both NextBSD editions completed two cold starts and two saves and resumes. NextBSD Desktop opened Terminal.app after each resume. The Gershwin terminal screenshot comes from a verified cold start. After resuming Gershwin, its clock advanced, but keyboard and mouse input remains unverified. Automatic power-off on both NextBSD editions also remains unverified. The README and the two printable guides explain how to save the live desktop and what the tests established.
 
 | Task | Run |
 | --- | --- |
@@ -142,6 +150,18 @@ All changes and new download links are on `development`. All five public archive
 | NextBSD and Gershwin cold starts and saved sessions | [48848230544](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48848230544) |
 | NextBSD and Gershwin publication and public downloads | [48850319655](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/48850319655) |
 
-**How to resume.** The [README download table](README.md#choose-your-desktop) links to the ZIPs that readers can try. The [independent verification record](docs/verification.md) gives the checksums, walkthrough results and release links. The original filenames, disk checksums, hardware settings and older archive checksums are in `collection/original-disks.json` and `collection/editions.json`. The table above includes earlier failed attempts so future maintainers can trace the fixes without repeating them. Testing and publication are complete.
+## December 14, 2026 — Publishing the approved ZIP files
 
-The published disks are ready for Alfredo’s local trial. If Alfredo later authorizes promotion, verify the release links, keep the compressed disk downloads and fast-forward `main` to the approved `development` revision. These archives can be used directly.
+Alfredo authorized immutable releases of the exact ZIPs checked on December 11. The disk, the archive, every numbered part and the accompanying files must keep their original bytes. The last link in the printed guide reflects the address in use when the archive was made. The release notes, `collection/guide.py` and `collection/publish.sh` now direct readers to the public guide. The README has a linked table of contents and links to the two companion projects.
+
+### Files used for this publication
+
+| File | Purpose |
+| --- | --- |
+| `collection/verified-releases.json` | Name the approved source release, the successful download check, the new tag, and the size in bytes and SHA-256 of every file. |
+| `collection/promote.py` | Verify each source and the disk inside the ZIP, copy the files unchanged, compare the draft against the recorded checksums and verify the published download. |
+| `.github/workflows/publish-verified.yml` | Reserve the approved tags, then publish and check each edition separately. Only an explicit publication commit can start these jobs. |
+
+### How to resume
+
+The starting revision was `23f7236922755de4d7ba11f7fb05fece581cc599`. The earlier tests and anonymous download checks passed for all 5 editions. The published checksum lists match all ZIP parts. GitHub’s release immutability setting is on. The publication run must still verify the approved files and the extracted disks, publish the releases and confirm their public downloads. No installation or recompression is required. Check the release jobs against `collection/verified-releases.json` before retrying any failed job. Preserve published tags. Once all jobs pass, update the README and verification links, check the guides and finish the fast-forward to `main`.

@@ -4,7 +4,37 @@ Created and directed by **Alfredo Llaquet-Alsina**. Implemented by **ChatGPT**.
 
 Try MidnightBSD, NextBSD, DragonFly BSD or RedBSD. NextBSD comes in two editions, one with its own desktop and one with Gershwin. Download a virtual hard disk and start the installed system in a window on your computer. Each edition is a separate download.
 
-**Also in this collection** · [FreeBSD desktops](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox/tree/development) · [OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox/tree/development)
+**Also in this collection** · [FreeBSD desktops](https://github.com/AlfredoLlaquet/FreeBSD15-VM-for-VirtualBox) · [OpenBSD 8 desktops](https://github.com/AlfredoLlaquet/OpenBSD8-VM-for-VirtualBox)
+
+## Contents
+
+- [Choose your desktop](#choose-your-desktop)
+- [Download and extract your virtual disk](#download-and-extract-your-virtual-disk)
+- [Create your virtual machine](#create-your-virtual-machine)
+- [Configure your virtual machine](#configure-your-virtual-machine)
+- [Start your virtual machine](#start-your-virtual-machine)
+- [Sign in and change your passwords](#sign-in-and-change-your-passwords)
+- [Using your edition](#using-your-edition)
+  - [MidnightBSD with Xfce](#midnightbsd-with-xfce)
+  - [NextBSD Desktop](#nextbsd-desktop)
+  - [NextBSD with Gershwin](#nextbsd-with-gershwin)
+  - [DragonFly BSD with Xfce](#dragonfly-bsd-with-xfce)
+  - [RedBSD with Xfce](#redbsd-with-xfce)
+- [Shut down your virtual machine](#shut-down-your-virtual-machine)
+- [Troubleshooting](#troubleshooting)
+- [About the Author](#about-the-author)
+- [Nerd Section](#nerd-section)
+  - [How the image is prepared and verified](#how-the-image-is-prepared-and-verified)
+    - [From installation media to a writable disk](#from-installation-media-to-a-writable-disk)
+  - [How MidnightBSD gets its own packages](#how-midnightbsd-gets-its-own-packages)
+  - [Two ways to run NextBSD](#two-ways-to-run-nextbsd)
+  - [What a second DragonFly boot revealed](#what-a-second-dragonfly-boot-revealed)
+  - [What the RedBSD disk contains](#what-the-redbsd-disk-contains)
+  - [What VirtualBox actually tests](#what-virtualbox-actually-tests)
+  - [Finding the software on a powered-off disk](#finding-the-software-on-a-powered-off-disk)
+  - [Checking the copy you downloaded](#checking-the-copy-you-downloaded)
+  - [Maintaining the downloads](#maintaining-the-downloads)
+  - [License](#license)
 
 ## Choose your desktop
 
@@ -25,6 +55,8 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 3. In the extracted folder, find the file ending in **`.vdi`**. That is your virtual hard disk. For example, the MidnightBSD Xfce disk is named `midnightbsd-amd64.vdi`. Leave the disk in that folder once you attach it to VirtualBox. The accompanying `START-HERE.txt` contains these instructions with the settings for your edition.
 
 On a **FreeBSD host**, you can extract any edition from a terminal. If you don’t have 7-Zip, install it as root with `pkg install 7-zip`. In a terminal in your download folder, run `7zz x midnightbsd-amd64.zip` for MidnightBSD Xfce. For a different edition, use the name of its file ending in `.zip`.
+
+To [check the copy you downloaded](#checking-the-copy-you-downloaded), compare the checksums before attaching the disk to VirtualBox. Opening the disk in VirtualBox can change its header.
 
 ## Create your virtual machine
 
@@ -72,7 +104,7 @@ Select your machine in VirtualBox Manager and **click Start**. A new window show
 | NextBSD Desktop | NextBSD signs you in automatically as `admin` and opens Workspace. The initial password is blank. |
 | NextBSD with Gershwin | Enter `admin` as the username, leave **Password** blank and press **Enter**. Gershwin then opens Workspace. |
 
-The initial passwords are public. To change them on your copy, first open a terminal.
+The initial passwords are public. Change them on your copy before you let anyone connect to the machine over a network. First, open a terminal.
 
 | Edition | How to open a terminal |
 | --- | --- |
@@ -82,7 +114,7 @@ The initial passwords are public. To change them on your copy, first open a term
 
 In the terminal, press **Enter** after each command or password. When you type a password, the terminal shows no characters. The initial keyboard layout is US English.
 
-**NextBSD Desktop and Gershwin.** Type `passwd`. If asked for the current password, press **Enter**. Enter your new password twice.
+**NextBSD Desktop and Gershwin.** Type `passwd`. If asked for the current password, press **Enter**. Enter your new password twice. On Gershwin, change your password during this first session. We could open Terminal after a fresh start but could not confirm that the keyboard or mouse worked after [resuming a saved session](#shut-down-your-virtual-machine).
 
 **MidnightBSD, DragonFly BSD and RedBSD** have separate passwords for the desktop account and the administrator. Change both.
 
@@ -153,11 +185,9 @@ The first command selects a power-off method that works in VirtualBox. The setti
 
 On **MidnightBSD**, **RedBSD** and **DragonFly BSD**, wait until VirtualBox Manager shows **Powered Off** before you copy the disk or turn off your computer.
 
-**Save your session on either NextBSD edition.** Leave the desktop running and close the virtual machine window. In the **Close Virtual Machine** dialog, select **Save the machine state** and click **OK**. Wait until VirtualBox Manager shows **Saved**. You can now turn off your computer. Next time, select the same machine and click **Start** to return to the desktop you left open. Keep the VirtualBox machine folder and its VDI together. VirtualBox stores the saved memory separately from the VDI.
+**On either NextBSD edition**, the desktop’s **Shut Down** command can leave the virtual machine running. A dark screen or a pause in the console messages does not confirm that the system has finished writing to disk. On Gershwin, the clock kept running after we restored the desktop, but we could not confirm that the mouse or keyboard worked.
 
-On **Gershwin**, the restored desktop’s clock kept running. The test could not confirm that the mouse or keyboard worked after resume. The Terminal instructions above worked from a fresh start. Change your password in that first session.
-
-The guest’s own **Shut Down** command can leave the virtual machine running. A dark screen or a pause in the console messages does not confirm that the guest has finished writing to disk.
+To save your NextBSD session, leave the desktop running and close the virtual machine window. In the **Close Virtual Machine** dialog, select **Save the machine state** and click **OK**. Wait until VirtualBox Manager shows **Saved**. You can now turn off your computer. Next time, select the same machine and click **Start** to return to the desktop you left open. Keep both the VirtualBox machine folder and the `.vdi` file. VirtualBox stores the saved memory in the machine folder, separately from the disk.
 
 ## Troubleshooting
 
@@ -217,7 +247,7 @@ The two NextBSD discs each contain a compressed, ready-to-run filesystem called 
 
 Both images include a display driver for the virtual graphics adapter that identifies itself as `80ee:beef` on the PCI bus. VirtualBox presents that adapter when you choose **VBoxVGA**. The three Xfce editions use **VMSVGA** with different drivers.
 
-### Why DragonFly needs a second start
+### What a second DragonFly boot revealed
 
 The [DragonFly installer](scripts/dragonfly_vbox.py) starts a temporary DragonFly 6.4.2 system from an IDE disk and attaches the original release DVD and a separate SATA disk. The [installation script](guest/dragonfly.sh) checks the serial number before it writes a partition table. Inside the new disk’s first slice it reserves 1 GiB for `/boot`, 2 GiB for swap and the remainder for the HAMMER2 root filesystem. The BIOS starts the loader on the boot filesystem. The kernel then mounts HAMMER2 and finds the rest of the system.
 
@@ -265,7 +295,11 @@ Each ZIP contains the installed disk, its own `START-HERE.txt` guide, `IMAGE-INF
 | `terminal.png`, when present | A shell command ran in the graphical desktop. The release includes the screenshot only when the check succeeded. |
 | `before-login.png`, when present | The sign-in screen the verifier encountered. |
 
-Download `SHA256SUMS-downloads.txt` into the folder containing the ZIP file. Check every part listed there. After extraction, use `SHA256SUMS` to check the disk. **Check the disk before attaching it to VirtualBox.** Opening the disk can change its header. Starting the guest changes the contents of the disk.
+**Check the disk before attaching it to VirtualBox.** Opening the disk can change its header. Starting the guest changes the contents of the disk.
+
+1. Under [Using your edition](#using-your-edition), find your desktop and click **Release files and verification report**. Download `SHA256SUMS-downloads.txt` from the release page into the folder containing the ZIP file.
+2. Open a terminal or PowerShell in the download folder. Use the command for your system in the table below to check each part listed in `SHA256SUMS-downloads.txt`.
+3. After extraction, open a terminal or PowerShell in the extracted folder. Use the same command to check the `.vdi` against the checksum in `SHA256SUMS`.
 
 | System | How to calculate a file’s SHA-256 checksum |
 | --- | --- |
@@ -274,13 +308,15 @@ Download `SHA256SUMS-downloads.txt` into the folder containing the ZIP file. Che
 | macOS | `shasum -a 256 filename` |
 | Windows PowerShell | `Get-FileHash filename -Algorithm SHA256` |
 
-Replace `filename` with the actual name of the file. Compare all 64 hexadecimal digits with the corresponding entry in the checksum list. If the numbers differ, download the affected part again. On Linux, `sha256sum -c SHA256SUMS-downloads.txt` checks the whole download in one pass. Run `sha256sum -c SHA256SUMS` in the folder containing the extracted disk.
+Replace `filename` with the name of the ZIP file, numbered part or extracted disk you’re checking. Compare all 64 hexadecimal digits with the corresponding entry in the checksum list. If a download differs, download the affected part again. If the parts match but the disk differs, extract the ZIP again into a new folder and check the new copy.
+
+On Linux, `sha256sum -c SHA256SUMS-downloads.txt` checks the whole download in one pass. Run `sha256sum -c SHA256SUMS` in the folder containing the extracted disk.
 
 ### Maintaining the downloads
 
 The [repackaging workflow](.github/workflows/repackage.yml) starts with the original releases and the checksums in [the edition list](collection/editions.json). It checks every part of the original archive, extracts the disk and records its SHA-256 checksum along with the exact settings used to test it. The [packaging script](collection/package.sh) adds the [edition guide](collection/guide.py) and the other accompanying files. It extracts the disk from the new ZIP to verify that its checksum still matches. A single punctuation change in the guide can change the checksum of the ZIP. It should have no effect on a single byte of the disk.
 
-The [build workflow](.github/workflows/desktops.yml) handles new installations. To request one, start a commit message on `development` with `[build midnightbsd]`. Substitute `nextbsd`, `gershwin`, `dragonfly` or `redbsd`, use a comma-separated list or select `all`. A temporary compressed archive carries the installation from the build job to the test job. GitHub Actions retains that archive for seven days.
+The [build workflow](.github/workflows/desktops.yml) handles new installations. To request a MidnightBSD build, start the commit message with `[build midnightbsd]` and push the commit to the branch listed in the workflow’s `push` section. For a different edition, substitute `nextbsd`, `gershwin`, `dragonfly` or `redbsd`. Use a comma-separated list without spaces for several editions or `[build all]` for all five. A temporary compressed archive carries the installation from the build job to the test job. GitHub Actions retains that archive for seven days.
 
 | Start the commit message with | What the workflow does |
 | --- | --- |
@@ -288,7 +324,9 @@ The [build workflow](.github/workflows/desktops.yml) handles new installations. 
 | `[repair midnightbsd BUILD_RUN_ID]` | Change the display or input configuration on a copy of an Xfce disk and test the resulting new disk. |
 | `[publish midnightbsd BUILD_RUN_ID TEST_RUN_ID]` | Reuse the successful graphical test for that exact installation if only publication needs another attempt. |
 
-Replace `BUILD_RUN_ID` and `TEST_RUN_ID` with the corresponding GitHub Actions run numbers from their URLs. A publication retry checks the origin of the test record and matches the tested disk’s checksum with the archive before proceeding. The [publication script](collection/publish.sh) compares each uploaded file’s size and checksum with the local copy. When GitHub requires a maintainer to create the tag, prepare a draft prerelease named `development-EDITION-BUILD_RUN_ID` at the build commit, using the edition name and the build’s numeric identifier.
+Replace `BUILD_RUN_ID` and `TEST_RUN_ID` with the numbers after `/actions/runs/` in the URLs of the build and test runs. A publication retry checks the origin of the test record and matches the tested disk’s checksum with the archive before proceeding. The [publication script](collection/publish.sh) compares each uploaded file’s size and checksum with the local copy.
+
+If GitHub requires a maintainer to create a prerelease tag, prepare a draft prerelease at the build commit. The last argument to `collection/publish.sh` in the [build workflow](.github/workflows/desktops.yml) gives the tag format. Substitute the edition name for `$EDITION` and the build run’s number for `$SOURCE`.
 
 ### License
 

@@ -1,0 +1,213 @@
+{
+  "repository": "AlfredoLlaquet/OtherBSD-VM-for-VirtualBox",
+  "editions": {
+    "midnightbsd": {
+      "source": "development-zip-midnightbsd-48843982946-1",
+      "id": 478648926,
+      "job": 150191375061,
+      "tag": "virtualbox-2026.12.14-midnightbsd",
+      "assets": {
+        "desktop.png": [
+          118253,
+          "9ee7c0ad9b07e600ff65991e4f5177c2ca89e275b9c8efc8afe814ecbf166466"
+        ],
+        "IMAGE-INFO.txt": [
+          840,
+          "5518d3118eed63a07c4dd2a1f7271a88715c78b48375bd7b92a0be6503b1e14d"
+        ],
+        "midnightbsd-amd64.zip": [
+          1869175712,
+          "ff584f913a569eeef8882198a1a1668751f561d6c366ea86ef7b3acc095b9460"
+        ],
+        "PACKAGES.txt": [
+          9029,
+          "1e071bfe11c94348875f90f28f762505ea36d64dbfec8bf1eec28bba0dcbc0b4"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          88,
+          "eb30cabd01ac7afaa14b6731e13b489228eedd099869352fd215a52412a6e27a"
+        ],
+        "START-HERE.txt": [
+          5415,
+          "20088ed4ff5e09b9c8f17e25c8b036a3b284e31f64de0ca26972306a2fa9feb3"
+        ],
+        "terminal.png": [
+          106123,
+          "051cfb33d11c5c3679f02bfe3cb527a9fc33ca7f8faad357169c45466cd1243c"
+        ],
+        "verification.txt": [
+          1158,
+          "ff70c9006fb800d4442f32a07183006973d9efeaf7e103476a718b80ce771673"
+        ]
+      }
+    },
+    "nextbsd": {
+      "source": "development-zip-nextbsd-48850319655-1",
+      "id": 478683511,
+      "job": 150213773196,
+      "tag": "virtualbox-2026.12.14-nextbsd",
+      "assets": {
+        "desktop.png": [
+          30738,
+          "16fab1b9b25c2af8a6bd9a622f2e9c87a408f03df06d6f2f33727b16608c0b12"
+        ],
+        "IMAGE-INFO.txt": [
+          836,
+          "70f015fbc6eb268019b635f41311277b5dfbb5a0e675302fdf0dde462cb33f2f"
+        ],
+        "nextbsd-amd64.zip": [
+          950380215,
+          "f974547233b5bcf900d6bdc27e8ac7dc32f4a267b4478c766e4c6f7c42069a2c"
+        ],
+        "PACKAGES.txt": [
+          1946,
+          "82ca4e8449a93e4c066cb9c764d1bc5a92dd1a57f9ed2e73e906e9fe700f96c2"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          84,
+          "0f4b18e2a20279436587276661c101a85af34e48e2bafd7a4763e78c46cad9b6"
+        ],
+        "START-HERE.txt": [
+          5350,
+          "e6d2875bae877eb9476de98ca25f192968cac34113e671c5b98939d88343c76e"
+        ],
+        "terminal.png": [
+          134295,
+          "8074541e59692492420edfab1769e2302d59fdb5d2aa0a7758104e269a66a39e"
+        ],
+        "verification.txt": [
+          2286,
+          "4233c72200d62d5d099178c1899538414879cb6c1a4ceeba65d18b2cc675f0b9"
+        ]
+      }
+    },
+    "gershwin": {
+      "source": "development-zip-gershwin-48850319655-1",
+      "id": 478689813,
+      "job": 150213773130,
+      "tag": "virtualbox-2026.12.14-gershwin",
+      "assets": {
+        "before-login.png": [
+          174664,
+          "0e72b5b6c356ecfe1ea479b9701d7ff7195bbe8f0713ef1c2ae96e3c6cfb79fa"
+        ],
+        "desktop.png": [
+          240520,
+          "47c912d351f3e1d6af69810d42a7a6fb44db6eb779bb2e23b772ffcaf7d57a86"
+        ],
+        "gershwin-amd64.z01": [
+          2146435072,
+          "d6e4aa8794a2f2b8eb75caeba46adfe882f5b1398cebe5b6ffb50616bad12c51"
+        ],
+        "gershwin-amd64.zip": [
+          174190289,
+          "b281676655443f268a9966e455a0d0bc365224de93dc17e2e61464edd7d22791"
+        ],
+        "IMAGE-INFO.txt": [
+          837,
+          "0ec894b344e41ff0d1c2a097f5a0a47b983d98e93069526b897d0842c5ec5a39"
+        ],
+        "PACKAGES.txt": [
+          10705,
+          "6526b8c183532075e0ae35d3818c5be161a1c9a5b2d95cad551c9e7d9b49b18b"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          170,
+          "a9d85a8733baa07ae16217a128dc0efebc365ca66d51d4f793369dbc66afc022"
+        ],
+        "START-HERE.txt": [
+          5385,
+          "29d095ca54d82a2bc44ffd284c05e341e4fa92910e827de84a402e5b89a8285e"
+        ],
+        "terminal.png": [
+          178528,
+          "1da184d94e585dfdbdfedb81feff0524e39677046eeb4a8271d1c669e51fdb29"
+        ],
+        "verification.txt": [
+          2266,
+          "1df513b2d1ae02150e0a18897a0eb5fa89bf5636b2d07105c43169291d2b6140"
+        ]
+      }
+    },
+    "dragonfly": {
+      "source": "development-zip-dragonfly-48839633053-1",
+      "id": 478619843,
+      "job": 150175819169,
+      "tag": "virtualbox-2026.12.14-dragonfly",
+      "assets": {
+        "desktop.png": [
+          122709,
+          "8c5119f028954a36df99254219fb700306df52f38670fc2886764567fecdc0a3"
+        ],
+        "dragonfly-amd64.zip": [
+          1741531172,
+          "a11eb0c8d546b1838b62a01439e419a7f6e66ff90857b206763c702aae25ec80"
+        ],
+        "IMAGE-INFO.txt": [
+          838,
+          "161d10e694363c6925aa54962c2f5e8744878299c8a0918331ee11c4a696b6ad"
+        ],
+        "PACKAGES.txt": [
+          7681,
+          "efec5f3129776b6d2b48e3cc74b7c0e5a4b3d115c0c2ceb4f3a1f7acec9b6b24"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          86,
+          "82fa44cca8f535d05af2b158cd3e9241c0b364265e294a4e363e37e6eae03459"
+        ],
+        "START-HERE.txt": [
+          5189,
+          "c63875970022b9afee2a8eab8829c48cd38c8a047889a890dac05ae362bceb6b"
+        ],
+        "terminal.png": [
+          85910,
+          "1e93c213f239beb462dadbcbe054bc2fb66bcc0191ba5eb94b28563ffb52c22c"
+        ],
+        "verification.txt": [
+          1096,
+          "dc6a9cdfafb0e861f429165a32ecfbb156e045d3da2eb2174ede2c2382394cbb"
+        ]
+      }
+    },
+    "redbsd": {
+      "source": "development-zip-redbsd-48843982946-1",
+      "id": 478647982,
+      "job": 150191375103,
+      "tag": "virtualbox-2026.12.14-redbsd",
+      "assets": {
+        "desktop.png": [
+          642736,
+          "275bd38f60965896ae6cfeaf913dbed4806d5f6c02440103d38915afc4b50b47"
+        ],
+        "IMAGE-INFO.txt": [
+          830,
+          "a114e12cdb5c78d67fbfbe589fccff3d77518b52be9f7ce9c398aeddc87a938e"
+        ],
+        "PACKAGES.txt": [
+          7198,
+          "4736003d3a898d2f57dc3eda4de670469458b9fa219e658e2404802561e30971"
+        ],
+        "redbsd-amd64.zip": [
+          2106714908,
+          "54fce24e05a37d85b07cda96687353fe001bbe4e4a7f3a2d4db3934d4a25334d"
+        ],
+        "SHA256SUMS-downloads.txt": [
+          83,
+          "6146398414051047f5ca73618080e6d89c629e3c5391680b6c879cd96a4a7ea7"
+        ],
+        "START-HERE.txt": [
+          5375,
+          "9e06dced2e918562114e52bc4c1b748c7610af01ea4e8525975d9f2003fb497b"
+        ],
+        "terminal.png": [
+          392970,
+          "5fac85a523090cbb4ba26ed58c69c90eaf48f22463a411fbf24112e7738b29bb"
+        ],
+        "verification.txt": [
+          1153,
+          "51ab22cef8ea3d69f4cc4a6072741362b34e92362a4976b69e57b46ed8eeaa24"
+        ]
+      }
+    }
+  }
+}

@@ -43,7 +43,7 @@ done | LC_ALL=C sort > "$work/local.tsv"
     echo
     echo 'Open **START-HERE.txt** in the extracted folder for the VirtualBox settings and sign-in instructions. The operating system is already installed on the accompanying virtual disk.'
     echo
-    echo "[Read the setup guide](https://github.com/$GH_REPO/blob/$branch/README.md) · [See the packaging run](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)"
+    echo "[Read the setup guide](https://github.com/$GH_REPO#readme) · [See the packaging run](https://github.com/$GH_REPO/actions/runs/$GITHUB_RUN_ID)"
 } > "$work/notes.md"
 prerelease=()
 if [[ $branch == development ]]; then prerelease=(--prerelease); fi

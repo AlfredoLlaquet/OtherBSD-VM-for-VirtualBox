@@ -1,0 +1,52 @@
+name: Publish the verified VirtualBox ZIP files
+on:
+  push:
+    branches: [development]
+    paths:
+      - .github/workflows/publish-verified.yml
+      - collection/promote.py
+      - collection/verified-releases.json
+permissions:
+  contents: read
+jobs:
+  reserve:
+    name: Reserve the release tags at the approved revision
+    if: github.repository == 'AlfredoLlaquet/OtherBSD-VM-for-VirtualBox' && startsWith(github.event.head_commit.message, 'Publish the verified VirtualBox ZIP files')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Confirm the destination and reserve the tags
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 collection/promote.py reserve
+  release:
+    name: Publish and check ${{ matrix.edition }}
+    needs: reserve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        edition: ["midnightbsd", "nextbsd", "gershwin", "dragonfly", "redbsd"]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check that the runner can read split ZIP files
+        run: |
+          if ! command -v 7z; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends p7zip-full
+          fi
+      - name: Check each original, publish the same files and verify the public disk
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EDITION: ${{ matrix.edition }}
+        run: python3 -u collection/promote.py "$EDITION"
