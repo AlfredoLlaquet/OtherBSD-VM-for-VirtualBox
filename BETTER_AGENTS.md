@@ -169,3 +169,11 @@ The starting revision was `23f7236922755de4d7ba11f7fb05fece581cc599`. The earlie
 The preparation commit is on GitHub. All relative links, nested contents links, workflow definitions, guide checksums, and simulated publication and retry checks passed locally. The next step is the publication run for December 14. Locate it by the commit that records the publication date in `collection/verified-releases.json`.
 
 [Publication run 49207209263](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/49207209263) uses revision `60beb39be84f8213cb6a88649525553c6e0cfa04`. Inspect each job for its final result before updating the download links.
+
+GitHub created the following drafts after the disk checks passed. The jobs read the release list before the new drafts appeared, so they stopped before uploading files. I checked the empty drafts and their tags against the approved revision. Retry only the failed jobs in run 49207209263. They can now use these drafts to upload the original files and check each public download.
+
+- dragonfly (481078354)
+- gershwin (481078799)
+- midnightbsd (481078094)
+- nextbsd (481077945)
+- redbsd (481078019)
