@@ -98,6 +98,29 @@ def notes_for(record, parts):
             f"/job/{record['job']}) · [Release checks]({HOME}/actions/runs/{os.environ['GITHUB_RUN_ID']})\n")
 
 
+def find_release(tag):
+    """Include unpublished drafts when looking for a release to resume."""
+    page = 1
+    while True:
+        releases = api(f"releases?per_page=100&page={page}")
+        for release in releases:
+            if release["tag_name"] == tag:
+                return release
+        if len(releases) < 100:
+            return None
+        page += 1
+
+
+def wait_for_draft(tag):
+    # A successful creation can precede the draft's appearance in the release list.
+    for _ in range(30):
+        release = find_release(tag)
+        if release:
+            return release
+        time.sleep(2)
+    raise RuntimeError(f"GitHub has not listed the draft for {tag} yet. Check the draft before retrying.")
+
+
 def publish(edition):
     record = RECORDS[edition]
     disk = json.loads((ROOT / "original-disks.json").read_text())[edition]
@@ -108,12 +131,12 @@ def publish(edition):
         folder = Path(work)
         parts = copy_source(record, disk, folder)
         notes = notes_for(record, parts)
-        existing = [r for r in api("releases?per_page=100") if r["tag_name"] == tag]
+        existing = find_release(tag)
         if not existing:
             github("release", "create", tag, "--repo", REPOSITORY, "--draft", "--verify-tag",
                    "--target", REVISION, "--title", title, "--notes", notes, "--latest=false")
-            existing = [r for r in api("releases?per_page=100") if r["tag_name"] == tag]
-        release, = existing
+            existing = wait_for_draft(tag)
+        release = existing
         endpoint = f"releases/{release['id']}"
         require(release["target_commitish"] == REVISION and not release["prerelease"] and
                 release["name"] == title and release["body"].strip() == notes.strip(),
@@ -125,7 +148,13 @@ def publish(edition):
             missing = [str(folder / n) for n in record["assets"] if n not in uploaded]
             if missing:
                 github("release", "upload", tag, *missing, "--repo", REPOSITORY)
-            require(fingerprint(api(endpoint)) == record["assets"], "The draft files differ from the originals.")
+            for _ in range(30):
+                uploaded = api(endpoint)["assets"]
+                if len(uploaded) == len(record["assets"]) and all(a.get("digest") for a in uploaded):
+                    break
+                time.sleep(2)
+            require(fingerprint({"assets": uploaded}) == record["assets"],
+                    "GitHub has not confirmed the original size and checksum of every draft file.")
             require(api(f"git/ref/tags/{tag}")["object"]["sha"] == REVISION, "The tag has moved.")
             latest = "true" if edition == next(iter(RECORDS)) else "false"
             github("release", "edit", tag, "--repo", REPOSITORY, "--draft=false", "--latest=" + latest)

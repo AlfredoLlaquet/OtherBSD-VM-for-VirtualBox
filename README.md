@@ -42,17 +42,17 @@ You’ll need [VirtualBox](https://www.virtualbox.org/wiki/Downloads) on a 64-bi
 
 | Edition | Desktop | RAM (MB) | Processors | Download size | Download |
 | --- | --- | ---: | ---: | ---: | --- |
-| MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | 1.87 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-midnightbsd-48843982946-1/midnightbsd-amd64.zip) |
-| NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | 0.95 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-nextbsd-48850319655-1/nextbsd-amd64.zip) |
-| NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | 2.32 GB | [.z01](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-gershwin-48850319655-1/gershwin-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-gershwin-48850319655-1/gershwin-amd64.zip) |
-| DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | 1.74 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-dragonfly-48839633053-1/dragonfly-amd64.zip) |
-| RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | 2.11 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-redbsd-48843982946-1/redbsd-amd64.zip) |
+| MidnightBSD 4.0.9 | Xfce with Thunar and MidnightBSD’s package manager | 4096 | 1 | 1.87 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-midnightbsd/midnightbsd-amd64.zip) |
+| NextBSD 27.0.0 | NextBSD Desktop Preview with Workspace and a vertical Dock | 6144 | 1 | 0.95 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-nextbsd/nextbsd-amd64.zip) |
+| NextBSD with Gershwin | Gershwin Desktop with a menu bar and a Dock | 6144 | 1 | 2.32 GB | [.z01](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-gershwin/gershwin-amd64.z01) · [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-gershwin/gershwin-amd64.zip) |
+| DragonFly BSD 6.4.2 | Xfce with Thunar on a HAMMER2 filesystem | 4096 | 1 | 1.74 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-dragonfly/dragonfly-amd64.zip) |
+| RedBSD Nightwatch | Xfce with RedBSD’s boot graphics and wallpaper | 4096 | 1 | 2.11 GB | [ZIP](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-redbsd/redbsd-amd64.zip) |
 
 ## Download and extract your virtual disk
 
 1. Choose one edition in the table. Allow room on your computer for both the download and the extracted disk. You can find the extracted disk size under [Using your edition](#using-your-edition). Download **every file in that row** and save them in the same folder. A small archive consists of one `.zip` file. A larger archive also has numbered parts ending in `.z01`, `.z02` and so on.
 2. Open the file ending in **`.zip`**. For an archive with numbered parts, use an archive manager that supports split ZIP files, such as [7-Zip](https://www.7-zip.org/). Choose **Extract** and select a permanent folder for the six files inside.
-3. In the extracted folder, find the file ending in **`.vdi`**. That is your virtual hard disk. For example, the MidnightBSD Xfce disk is named `midnightbsd-amd64.vdi`. Leave the disk in that folder once you attach it to VirtualBox. The accompanying `START-HERE.txt` contains these instructions with the settings for your edition.
+3. In the extracted folder, find the file ending in **`.vdi`**. That is your virtual hard disk. For example, the MidnightBSD Xfce disk is named `midnightbsd-amd64.vdi`. Leave the disk in that folder once you attach it to VirtualBox. The accompanying `START-HERE.txt` gives the settings for your edition. The last link in that guide may show changes still being tested. Use this page for the current instructions and screenshots.
 
 On a **FreeBSD host**, you can extract any edition from a terminal. If you don’t have 7-Zip, install it as root with `pkg install 7-zip`. In a terminal in your download folder, run `7zz x midnightbsd-amd64.zip` for MidnightBSD Xfce. For a different edition, use the name of its file ending in `.zip`.
 
@@ -129,41 +129,41 @@ In the terminal, press **Enter** after each command or password. When you type a
 
 Double-click **Home** to open your files in Thunar. Click **Applications** in the upper left corner to find programs and settings. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. MidnightBSD uses its own package manager, `mport`, to install software.
 
-[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-midnightbsd-48843982946-1)
+[MidnightBSD](https://www.midnightbsd.org/) `4.0.9`. The extracted disk initially occupies **7.35 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/virtualbox-2026.12.14-midnightbsd)
 
-![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-midnightbsd-48843982946-1/desktop.png)
+![MidnightBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-midnightbsd/desktop.png)
 
 ### NextBSD Desktop
 
 In the **Workspace** menu at the upper left, choose **File → New Window**. In the File Viewer sidebar, click **System** under **Domains**. In the list on the right, double-click **Applications**. Double-click **Terminal.app** to enter commands or **TextEdit.app** to write a document. Scroll down in the list if you do not see them. The Dock runs down the right edge of the screen.
 
-[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-nextbsd-48850319655-1)
+[NextBSD Desktop Preview](https://www.nextbsd.org/desktop.html) `27.0.0`, build `208`. The extracted disk initially occupies **2.76 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/virtualbox-2026.12.14-nextbsd)
 
-![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-nextbsd-48850319655-1/desktop.png)
+![NextBSD Desktop running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-nextbsd/desktop.png)
 
 ### NextBSD with Gershwin
 
 Double-click **System Disk** to browse the disk in Workspace. Double-click the black **Terminal** icon in the middle of the Dock at the bottom of the screen. The menus at the top now belong to Terminal. Click the desktop to bring back the Workspace menus.
 
-[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-gershwin-48850319655-1)
+[Gershwin Desktop release candidate](https://github.com/gershwin-desktop/gershwin-desktop/releases/tag/nextbsd-rc) for NextBSD, October 20, 2026. The extracted disk initially occupies **7.60 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/virtualbox-2026.12.14-gershwin)
 
-![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-gershwin-48850319655-1/desktop.png)
+![NextBSD with Gershwin running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-gershwin/desktop.png)
 
 ### DragonFly BSD with Xfce
 
 Double-click **Home** for your own files or **File System** to see how DragonFly organizes the entire disk. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. DragonFly uses `pkg` to install software from its DPorts collection.
 
-[DragonFly BSD](https://www.dragonflybsd.org/) `6.4.2`. The extracted disk initially occupies **3.40 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-dragonfly-48839633053-1)
+[DragonFly BSD](https://www.dragonflybsd.org/) `6.4.2`. The extracted disk initially occupies **3.40 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/virtualbox-2026.12.14-dragonfly)
 
-![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-dragonfly-48839633053-1/desktop.png)
+![DragonFly BSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-dragonfly/desktop.png)
 
 ### RedBSD with Xfce
 
 Open **Applications** in the upper left corner to find your programs. Double-click **Home** to open Thunar. To open a terminal, press **Alt+F2**, type `xterm` and press **Enter**. The red and black background comes from RedBSD. The package manager is FreeBSD’s `pkg`.
 
-[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/development-zip-redbsd-48843982946-1)
+[RedBSD](https://www.redbsd.org/) Nightwatch desktop edition. The extracted disk initially occupies **6.38 GB** on your computer. VirtualBox shows a disk capacity of **40.00 GB**. [Release files and verification report](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/tag/virtualbox-2026.12.14-redbsd)
 
-![RedBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/development-zip-redbsd-48843982946-1/desktop.png)
+![RedBSD with Xfce running in VirtualBox](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/releases/download/virtualbox-2026.12.14-redbsd/desktop.png)
 
 ## Shut down your virtual machine
 
@@ -327,6 +327,8 @@ The [build workflow](.github/workflows/desktops.yml) handles new installations. 
 Replace `BUILD_RUN_ID` and `TEST_RUN_ID` with the numbers after `/actions/runs/` in the URLs of the build and test runs. A publication retry checks the origin of the test record and matches the tested disk’s checksum with the archive before proceeding. The [publication script](collection/publish.sh) compares each uploaded file’s size and checksum with the local copy.
 
 If GitHub requires a maintainer to create a prerelease tag, prepare a draft prerelease at the build commit. The last argument to `collection/publish.sh` in the [build workflow](.github/workflows/desktops.yml) gives the tag format. Substitute the edition name for `$EDITION` and the build run’s number for `$SOURCE`.
+
+The [December 14 publication checks](https://github.com/AlfredoLlaquet/OtherBSD-VM-for-VirtualBox/actions/runs/49207209263) covered all five editions. We copied the tested ZIPs and accompanying files into immutable GitHub releases. GitHub locks the files and tags when we publish each release. We compared the sizes and SHA-256 checksums of all 42 files, then downloaded every public ZIP and checked the extracted disks against [the original disk checksums](collection/original-disks.json).
 
 ### License
 

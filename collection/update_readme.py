@@ -1,4 +1,4 @@
-"""Fill the development download table from the ZIPs that passed their public audit."""
+"""Update the download table from ZIP files that passed the public download check."""
 import argparse
 import json
 import os
@@ -24,6 +24,9 @@ def update(repository):
     identities = json.loads((CONFIG / "original-disks.json").read_text())
     if profiles.keys() != identities.keys():
         raise ValueError("The original disk list must contain exactly the configured editions.")
+    published = json.loads((CONFIG / "verified-releases.json").read_text())
+    if repository != published["repository"]:
+        raise ValueError("The approved downloads belong to another repository.")
     releases = []
     for page in range(1, 21):
         page_data = api(repository, f"releases?per_page=100&page={page}")
@@ -56,6 +59,17 @@ def update(repository):
                                and s["conclusion"] == "success" for s in j["steps"])
                        for j in jobs[run,attempt]):
                 continue
+            approved = published["editions"].get(edition)
+            if approved and release["id"] == approved["id"]:
+                tag = approved["tag"]
+                release = next((r for r in releases if r["tag_name"] == tag), None)
+                if not release or release["draft"] or release["prerelease"] or not release.get("immutable"):
+                    raise ValueError(f"GitHub has not confirmed the public release for {edition}.")
+                actual = {a["name"]: [a["size"], a["digest"]] for a in release["assets"]}
+                expected = {name: [size, "sha256:" + digest]
+                            for name, (size, digest) in approved["assets"].items()}
+                if actual != expected:
+                    raise ValueError(f"The public files for {edition} differ from the approved downloads.")
             assets = {a["name"]: a for a in release["assets"]}
             if any(k.lower().endswith(".vdi") for k in assets):
                 raise ValueError(f"{tag} offers a standalone VDI.")
@@ -78,7 +92,10 @@ def update(repository):
                 raise ValueError(f"Hardware settings do not match for {edition}.")
             fields[4:] = [f"{size:.2f} GB",links]
             rows[row] = "| " + " | ".join(fields) + " |"
-            for old in [profile["original"]]+[r["tag_name"] for r in candidates if r["tag_name"]!=tag]:
+            previous = [profile["original"]] + [item["tag_name"] for item in candidates]
+            if approved:
+                previous.append(approved["tag"])
+            for old in previous:
                 body = body.replace(f"{prefix}/download/{old}/",f"{prefix}/download/{tag}/")
                 body = body.replace(f"{prefix}/tag/{old})",f"{prefix}/tag/{tag})")
             body = body.replace(f"](docs/screenshots/{edition}.png)", f"]({prefix}/download/{tag}/desktop.png)")
